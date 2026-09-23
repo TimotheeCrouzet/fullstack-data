@@ -86,9 +86,9 @@ def get_item(item_id: int):
 
 | Requête | Code attendu | Corps |
 |---|---|---|
-| `GET /items/42` | ? | ? |
-| `GET /items/abc` | ? | ? |
-| `GET /items/-1` | ? | ? |
+| `GET /items/42` | 200 |  {"item_id": 42} |
+| `GET /items/abc` | 422 | {"detail":[{"type":"int_parsing","loc":["path","item_id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"abc"}]} |
+| `GET /items/-1` | 200 | {"item_id": -1} |
 
 La dernière ligne vous pose une question : rien dans le code n'interdit un identifiant négatif.
 Corrigez avec `Path` :
@@ -103,6 +103,9 @@ def get_item(item_id: int = Path(ge=1)):
 ```
 
 Appelez à nouveau `GET /items/-1`. Regardez aussi `/docs` : la contrainte y apparaît.
+
+Après l'ajout de `Path(ge=1)`, `GET /items/-1` renvoie `422` avec une erreur de validation sur
+le paramètre `path.item_id`.
 
 ---
 
@@ -143,6 +146,10 @@ curl "http://localhost:8000/items?disponible=oui" # que se passe-t-il ?
 
 La dernière : FastAPI accepte `true`, `false`, `1`, `0`, `yes`, `no`, `on`, `off` pour un booléen.
 Testez `disponible=peut-etre` pour voir l'erreur.
+
+Résultats attendus : la requête sans paramètre utilise `skip=0`, `limit=20`, `q=null` et
+`disponible=null` ; `limit=500` renvoie `422` ; `disponible=oui` est accepté comme `true` ;
+`disponible=peut-etre` renvoie `422`.
 
 ---
 
@@ -208,6 +215,9 @@ class ItemCreate(BaseModel):
 
 Essayez ce comportement et gardez `extra="forbid"` : c'est le comportement que je préfère pour une API — un
 client qui envoie un champ mal orthographié doit être averti, pas ignoré.
+
+Avec `extra="forbid"`, le champ inconnu `couleur` provoque une réponse `422` avec une erreur
+`extra_forbidden`.
 
 ---
 

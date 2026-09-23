@@ -1,1 +1,1 @@
-"""Application FastAPI du TP de la séance 2."""
+"""Application FastAPI du TP de la séance 1."""
