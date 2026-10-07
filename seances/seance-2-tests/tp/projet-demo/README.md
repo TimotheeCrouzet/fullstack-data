@@ -9,9 +9,9 @@ Vous travaillez normalement sur **votre** API de la séance 1. Ce projet sert de
 rendu n'est pas terminé ou n'est pas conforme, et de référence pour comparer : si un test du TP 2
 échoue chez vous et passe ici, la différence est dans votre code, pas dans le test.
 
-Il n'y a **aucun test dans ce dossier** : c'est vous qui les écrivez, à partir de l'étape 0 du
-TP. Vous y trouverez aussi, volontairement, les deux compteurs globaux `_next_id` que l'étape 1.2
-vous demande de supprimer.
+Les tests du TP sont dans `tests/` : fixtures partagées, CRUD `items`, réservations, erreurs HTTP
+et validation des schémas. L'API reprend le code de référence de la séance 1, avec ses compteurs
+globaux `_next_id`.
 
 ## Arborescence
 
@@ -30,7 +30,14 @@ projet-demo/
 │       └── reservation.py
 ├── Dockerfile
 ├── docker-compose.yml
-└── requirements.txt
+├── pytest.ini
+├── requirements.txt
+└── tests/
+    ├── conftest.py
+    ├── test_health.py
+    ├── test_items.py
+    ├── test_reservations.py
+    └── test_schemas.py
 ```
 
 ## Démarrer
@@ -46,5 +53,8 @@ interactive est disponible sur [http://localhost:8000/docs](http://localhost:800
 deux ressources `items` et `reservations`.
 
 Le montage de volume et `--reload` sont réservés au développement : le code est rechargé à chaque
-sauvegarde sans reconstruction de l'image. L'étape 0 du TP vous fera ajouter `tests/` et
-`pytest.ini` au `Dockerfile` et au `docker-compose.yml`.
+sauvegarde sans reconstruction de l'image. Les tests se lancent avec :
+
+```bash
+docker compose run --rm api pytest
+```
