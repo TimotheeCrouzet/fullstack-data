@@ -903,7 +903,7 @@ table), `\di` (lister les index), `\x` (affichage vertical, très utile), `\q` (
 - Dans Compose : volume nommé pour la persistance, `healthcheck` + `condition: service_healthy`
   pour l'ordre de démarrage, `/docker-entrypoint-initdb.d` pour l'initialisation.
 
-Passez au [TP](../tp/README.md).
+Passez au [TP](../tp-db/README.md).
 
 En séance 4, on relie enfin les deux moitiés : l'API de la séance 1 et la base de cette séance 3,
 avec SQLAlchemy, Alembic et une vraie architecture en couches.

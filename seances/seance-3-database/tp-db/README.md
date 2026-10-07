@@ -23,7 +23,7 @@ Python : la liaison avec FastAPI est le sujet de la séance 4.
 
 ## Étape 0 — Lancer PostgreSQL
 
-Créez un dossier `tp-db/` et écrivez-y un `docker-compose.yml` avec un seul service `db` :
+Dans le dossier `tp-db/`, écrivez un `docker-compose.yml` avec un seul service `db` :
 
 - image `postgres:16` ;
 - utilisateur, mot de passe et base : `gearshare` (variables d'environnement de l'image officielle) ;
