@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.titre }} — GearShare{% endblock %}
+
+{% block content %}
+<h1>{{ item.titre }}</h1>
+<p>{{ item.description or "Aucune description." }}</p>
+<p>Tarif : {{ item.tarif_jour }} € / jour</p>
+<p>Statut : {{ "Disponible" if item.disponible else "Indisponible" }}</p>
+
+{% if notice %}<p role="status">{{ notice }}</p>{% endif %}
+{% if errors %}
+  <ul class="alerte alerte-erreur" role="alert">
+    {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+<h2>Réservations</h2>
+{% if reservations %}
+  <ul>
+    {% for reservation in reservations %}
+      <li>
+        Du {{ reservation.date_debut }} au {{ reservation.date_fin }} — {{ reservation.statut }}
+        {% if reservation.statut == "active" %}
+          <form method="post" action="/reservations/{{ reservation.id }}">
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <button type="submit">Annuler</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>Aucune réservation.</p>
+{% endif %}
+
+<h2>Réserver cet objet</h2>
+<form method="post" action="/items/{{ item.id }}/reservations">
+  <label for="date_debut">Date de début</label>
+  <input id="date_debut" name="date_debut" type="date" required value="{{ values.date_debut if values else '' }}">
+
+  <label for="date_fin">Date de fin</label>
+  <input id="date_fin" name="date_fin" type="date" required value="{{ values.date_fin if values else '' }}">
+
+  <button type="submit">Réserver</button>
+</form>
+
+<p><a href="/items">Retour à la liste</a></p>
+{% endblock %}
