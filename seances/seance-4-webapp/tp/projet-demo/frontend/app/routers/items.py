@@ -36,6 +36,7 @@ def create_item(
     try:
         item = api_client.create_item(
             {
+                "owner_id": 1,  # TODO séance 5 : utiliser le propriétaire connecté
                 "titre": titre,
                 "description": description or None,
                 "tarif_jour": tarif_jour,

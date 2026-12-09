@@ -1,47 +1,36 @@
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, Path, Query
 
-from app.schemas.reservation import ReservationCreate, ReservationRead
+from app.api.deps import DbSession
+from app.repositories.reservation import ReservationRepository
+from app.schemas.reservation import ReservationCreate, ReservationRead, ReservationUpdate
+from app.services.reservation import ReservationService
 
 router = APIRouter(prefix="/reservations", tags=["reservations"])
 
-FAKE_DB: dict[int, dict] = {}
-_next_id = 1
-
-
 @router.post("", response_model=ReservationRead, status_code=201)
-def create_reservation(payload: ReservationCreate):
-    global _next_id
-    reservation = {"id": _next_id, **payload.model_dump(), "statut": "active"}
-    FAKE_DB[_next_id] = reservation
-    _next_id += 1
-    return reservation
+def create_reservation(payload: ReservationCreate, db: DbSession):
+    return ReservationService(ReservationRepository(db)).create(payload)
 
 
 @router.get("", response_model=list[ReservationRead])
 def list_reservations(
+    db: DbSession,
     item_id: int | None = Query(default=None, ge=1),
+    skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
 ):
-    reservations = list(FAKE_DB.values())
-    if item_id is not None:
-        reservations = [reservation for reservation in reservations if reservation["item_id"] == item_id]
-    return reservations[:limit]
-
-
-@router.post("/{reservation_id}/annuler", response_model=ReservationRead)
-def cancel_reservation(reservation_id: int = Path(ge=1)):
-    reservation = FAKE_DB.get(reservation_id)
-    if reservation is None:
-        raise HTTPException(status_code=404, detail=f"Reservation {reservation_id} introuvable")
-    if reservation["statut"] == "annulee":
-        raise HTTPException(status_code=409, detail="La reservation est déjà annulée")
-    reservation["statut"] = "annulee"
-    return reservation
+    return ReservationService(ReservationRepository(db)).list(
+        item_id=item_id, skip=skip, limit=limit
+    )
 
 
 @router.get("/{reservation_id}", response_model=ReservationRead)
-def get_reservation(reservation_id: int = Path(ge=1)):
-    reservation = FAKE_DB.get(reservation_id)
-    if reservation is None:
-        raise HTTPException(status_code=404, detail=f"Reservation {reservation_id} introuvable")
-    return reservation
+def get_reservation(db: DbSession, reservation_id: int = Path(ge=1)):
+    return ReservationService(ReservationRepository(db)).get(reservation_id)
+
+
+@router.patch("/{reservation_id}", response_model=ReservationRead)
+def update_reservation(
+    payload: ReservationUpdate, db: DbSession, reservation_id: int = Path(ge=1)
+):
+    return ReservationService(ReservationRepository(db)).update(reservation_id, payload)

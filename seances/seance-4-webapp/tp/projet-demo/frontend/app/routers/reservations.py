@@ -16,10 +16,15 @@ def create_reservation(
 ) -> Response:
     try:
         api_client.create_reservation(
-            {"item_id": item_id, "date_debut": date_debut, "date_fin": date_fin}
+            {
+                "item_id": item_id,
+                "borrower_id": 1,  # TODO séance 5 : utiliser l'utilisateur connecté
+                "date_debut": date_debut,
+                "date_fin": date_fin,
+            }
         )
     except ApiError as exc:
-        if exc.status_code != 422:
+        if exc.status_code not in {409, 422}:
             raise
         item = api_client.get_item(item_id)
         reservations = api_client.list_reservations(item_id)
@@ -32,7 +37,7 @@ def create_reservation(
                 "errors": exc.messages(),
                 "values": {"date_debut": date_debut, "date_fin": date_fin},
             },
-            status_code=422,
+            status_code=exc.status_code,
         )
     return RedirectResponse(f"/items/{item_id}?notice=created", status_code=303)
 

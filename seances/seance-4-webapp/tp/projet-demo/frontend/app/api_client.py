@@ -57,7 +57,9 @@ class ApiClient:
         return self._send("POST", "/reservations", json=payload)
 
     def cancel_reservation(self, reservation_id: int) -> dict[str, Any]:
-        return self._send("POST", f"/reservations/{reservation_id}/annuler")
+        return self._send(
+            "PATCH", f"/reservations/{reservation_id}", json={"statut": "annulee"}
+        )
 
 
 api_client = ApiClient(base_url=os.environ["API_BASE_URL"])
