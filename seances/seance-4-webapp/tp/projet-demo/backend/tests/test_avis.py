@@ -1,13 +1,8 @@
 from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 import pytest
-from pydantic import ValidationError
 
-from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
-from app.models import Reservation, User
-from app.repositories.avis import AvisRepository
-from app.schemas.avis import AvisCreate
-from app.services.avis import AvisService
+from app.models import Reservation
 
 
 def test_contraintes_avis_sont_installees(db: Session) -> None:
@@ -21,63 +16,80 @@ def test_contraintes_avis_sont_installees(db: Session) -> None:
     }
 
 
+@pytest.mark.parametrize("commentaire", ["Très bon prêt", None])
 def test_ac_02_1_emprunteur_ajoute_avis_pret_termine(
-    db: Session, reservation_active: Reservation, bob: User
+    client_bob, reservation_active: Reservation, commentaire: str | None
 ) -> None:
     reservation_active.statut = "terminee"
 
-    avis = AvisService(AvisRepository(db)).create(
-        reservation_active.id,
-        AvisCreate(note=5, commentaire="Très bon prêt"),
-        current_user_id=bob.id,
+    response = client_bob.post(
+        f"/reservations/{reservation_active.id}/avis",
+        json={"note": 5, "commentaire": commentaire},
     )
 
-    assert (avis.reservation_id, avis.note, avis.commentaire) == (
-        reservation_active.id,
-        5,
-        "Très bon prêt",
-    )
+    assert response.status_code == 201
+    assert response.json()["reservation_id"] == reservation_active.id
+    assert response.json()["note"] == 5
+    assert response.json()["commentaire"] == commentaire
 
 
 def test_ac_02_3_seul_emprunteur_peut_laisser_avis(
-    db: Session, reservation_active: Reservation, alice: User
+    client_alice, reservation_active: Reservation
 ) -> None:
     reservation_active.statut = "terminee"
 
-    with pytest.raises(ForbiddenError):
-        AvisService(AvisRepository(db)).create(
-            reservation_active.id, AvisCreate(note=4), current_user_id=alice.id
-        )
+    response = client_alice.post(
+        f"/reservations/{reservation_active.id}/avis", json={"note": 4}
+    )
+
+    assert response.status_code == 403
 
 
 def test_ac_02_4_avis_refuse_si_pret_non_termine(
-    db: Session, reservation_active: Reservation, bob: User
+    client_bob, reservation_active: Reservation
 ) -> None:
-    with pytest.raises(ConflictError):
-        AvisService(AvisRepository(db)).create(
-            reservation_active.id, AvisCreate(note=4), current_user_id=bob.id
-        )
+    response = client_bob.post(
+        f"/reservations/{reservation_active.id}/avis", json={"note": 4}
+    )
+
+    assert response.status_code == 409
 
 
 def test_ac_02_5_un_seul_avis_par_reservation(
-    db: Session, reservation_active: Reservation, bob: User
+    client_bob, reservation_active: Reservation
 ) -> None:
     reservation_active.statut = "terminee"
-    service = AvisService(AvisRepository(db))
-    service.create(reservation_active.id, AvisCreate(note=4), current_user_id=bob.id)
+    path = f"/reservations/{reservation_active.id}/avis"
+    assert client_bob.post(path, json={"note": 4}).status_code == 201
 
-    with pytest.raises(ConflictError):
-        service.create(reservation_active.id, AvisCreate(note=5), current_user_id=bob.id)
+    response = client_bob.post(path, json={"note": 5})
+
+    assert response.status_code == 409
 
 
 @pytest.mark.parametrize("note", [0, 6, 3.5, "4"])
-def test_ac_02_6_note_invalide_refusee(note: object) -> None:
-    with pytest.raises(ValidationError):
-        AvisCreate(note=note)
+def test_ac_02_6_note_invalide_refusee(
+    client_bob, reservation_active: Reservation, note: object
+) -> None:
+    reservation_active.statut = "terminee"
+    response = client_bob.post(
+        f"/reservations/{reservation_active.id}/avis", json={"note": note}
+    )
+
+    assert response.status_code == 422
 
 
-def test_ac_02_7_reservation_absente_refusee(db: Session, bob: User) -> None:
-    with pytest.raises(NotFoundError):
-        AvisService(AvisRepository(db)).create(
-            999, AvisCreate(note=4), current_user_id=bob.id
-        )
+def test_ac_02_7_reservation_absente_refusee(client_bob) -> None:
+    response = client_bob.post("/reservations/999/avis", json={"note": 4})
+
+    assert response.status_code == 404
+
+
+def test_ac_02_2_anonyme_ne_peut_pas_laisser_avis(
+    client, reservation_active: Reservation
+) -> None:
+    response = client.post(
+        f"/reservations/{reservation_active.id}/avis", json={"note": 4}
+    )
+
+    assert response.status_code == 401
