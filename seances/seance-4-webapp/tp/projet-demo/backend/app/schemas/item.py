@@ -31,6 +31,8 @@ class ItemRead(BaseModel):
     tarif_jour: Decimal
     disponible: bool
     created_at: datetime
+    note_moyenne: float | None = None
+    nombre_avis: int = 0
 
 
 class ItemUpdate(BaseModel):

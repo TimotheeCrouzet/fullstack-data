@@ -48,3 +48,12 @@ class ReservationService:
             raise ConflictError("Seule une réservation active peut être annulée")
         reservation.statut = payload.statut
         return reservation
+
+    def complete(self, reservation_id: int, *, current_user_id: int) -> Reservation:
+        reservation = self.get(reservation_id)
+        if reservation.item.owner_id != current_user_id:
+            raise ForbiddenError("Seul le propriétaire peut clôturer ce prêt")
+        if reservation.statut != "active":
+            raise ConflictError("Seule une réservation active peut être clôturée")
+        reservation.statut = "terminee"
+        return reservation

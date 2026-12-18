@@ -165,3 +165,55 @@ def test_chevauchement_reservation_renvoie_409(
     )
 
     assert response.status_code == 409
+
+
+def test_ac_01_1_preteur_cloture_reservation_active(
+    client_alice: TestClient, reservation_active: Reservation
+) -> None:
+    response = client_alice.post(f"/reservations/{reservation_active.id}/complete")
+
+    assert response.status_code == 200
+    assert response.json()["statut"] == "terminee"
+
+
+def test_ac_01_2_anonyme_ne_peut_pas_cloturer(
+    client: TestClient, reservation_active: Reservation
+) -> None:
+    response = client.post(f"/reservations/{reservation_active.id}/complete")
+
+    assert response.status_code == 401
+
+
+def test_ac_01_3_autre_utilisateur_ne_peut_pas_cloturer(
+    client_carol: TestClient, reservation_active: Reservation
+) -> None:
+    response = client_carol.post(f"/reservations/{reservation_active.id}/complete")
+
+    assert response.status_code == 403
+
+
+def test_ac_01_4_reservation_absente_ne_peut_pas_etre_cloturee(
+    client_alice: TestClient,
+) -> None:
+    response = client_alice.post("/reservations/999/complete")
+
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("statut_final", ["annulee", "terminee"])
+def test_ac_01_5_seule_reservation_active_peut_etre_cloturee(
+    client_alice: TestClient,
+    client_bob: TestClient,
+    reservation_active: Reservation,
+    statut_final: str,
+) -> None:
+    if statut_final == "annulee":
+        assert client_bob.patch(
+            f"/reservations/{reservation_active.id}", json={"statut": "annulee"}
+        ).status_code == 200
+    else:
+        reservation_active.statut = statut_final
+
+    response = client_alice.post(f"/reservations/{reservation_active.id}/complete")
+
+    assert response.status_code == 409
