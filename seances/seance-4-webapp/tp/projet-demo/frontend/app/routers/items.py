@@ -2,6 +2,7 @@ from fastapi import APIRouter, Form, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.api_client import ApiError, api_client
+from app.auth import Token
 from app.templating import templates
 
 router = APIRouter()
@@ -22,6 +23,7 @@ def new_item_page(request: Request) -> HTMLResponse:
 @router.post("/items")
 def create_item(
     request: Request,
+    token: Token,
     titre: str = Form(),
     description: str = Form(default=""),
     tarif_jour: float = Form(),
@@ -36,12 +38,12 @@ def create_item(
     try:
         item = api_client.create_item(
             {
-                "owner_id": 1,  # TODO séance 5 : utiliser le propriétaire connecté
                 "titre": titre,
                 "description": description or None,
                 "tarif_jour": tarif_jour,
                 "disponible": disponible,
-            }
+            },
+            token=token,
         )
     except ApiError as exc:
         if exc.status_code != 422:
@@ -57,10 +59,13 @@ def create_item(
 
 @router.get("/items/{item_id}", response_class=HTMLResponse)
 def item_detail_page(
-    request: Request, item_id: int, notice: str | None = Query(default=None)
+    request: Request,
+    item_id: int,
+    token: Token,
+    notice: str | None = Query(default=None),
 ) -> HTMLResponse:
     item = api_client.get_item(item_id)
-    reservations = api_client.list_reservations(item_id)
+    reservations = api_client.list_reservations(item_id, token=token)
     notices = {
         "created": "Réservation créée.",
         "cancelled": "Réservation annulée.",

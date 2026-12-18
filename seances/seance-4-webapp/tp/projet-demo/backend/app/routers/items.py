@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Path, Query, Response
 
-from app.api.deps import DbSession
+from app.api.deps import CurrentUser, DbSession
 from app.repositories.item import ItemRepository
 from app.schemas.item import ItemCreate, ItemRead, ItemUpdate
 from app.services.item import ItemService
@@ -21,8 +21,10 @@ def list_items(
 
 
 @router.post("", response_model=ItemRead, status_code=201)
-def create_item(payload: ItemCreate, db: DbSession):
-    return ItemService(ItemRepository(db)).create_item(payload)
+def create_item(payload: ItemCreate, db: DbSession, current_user: CurrentUser):
+    return ItemService(ItemRepository(db)).create_item(
+        payload, owner_id=current_user.id
+    )
 
 
 @router.get("/{item_id}", response_model=ItemRead)
@@ -31,15 +33,33 @@ def get_item(db: DbSession, item_id: int = Path(ge=1)):
 
 
 @router.put("/{item_id}", response_model=ItemRead)
-def replace_item(payload: ItemCreate, db: DbSession, item_id: int = Path(ge=1)):
-    return ItemService(ItemRepository(db)).replace_item(item_id, payload)
+def replace_item(
+    payload: ItemCreate,
+    db: DbSession,
+    current_user: CurrentUser,
+    item_id: int = Path(ge=1),
+):
+    return ItemService(ItemRepository(db)).replace_item(
+        item_id, payload, current_user_id=current_user.id
+    )
 
 
 @router.patch("/{item_id}", response_model=ItemRead)
-def update_item(payload: ItemUpdate, db: DbSession, item_id: int = Path(ge=1)):
-    return ItemService(ItemRepository(db)).update_item(item_id, payload)
+def update_item(
+    payload: ItemUpdate,
+    db: DbSession,
+    current_user: CurrentUser,
+    item_id: int = Path(ge=1),
+):
+    return ItemService(ItemRepository(db)).update_item(
+        item_id, payload, current_user_id=current_user.id
+    )
 
 
 @router.delete("/{item_id}", status_code=204, response_class=Response)
-def delete_item(db: DbSession, item_id: int = Path(ge=1)):
-    ItemService(ItemRepository(db)).delete_item(item_id)
+def delete_item(
+    db: DbSession, current_user: CurrentUser, item_id: int = Path(ge=1)
+):
+    ItemService(ItemRepository(db)).delete_item(
+        item_id, current_user_id=current_user.id
+    )

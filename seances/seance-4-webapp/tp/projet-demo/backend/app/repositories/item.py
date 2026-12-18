@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Item, User
+from app.models import Item
 
 
 class ItemRepository:
@@ -10,9 +10,6 @@ class ItemRepository:
 
     def get(self, item_id: int) -> Item | None:
         return self.db.get(Item, item_id)
-
-    def user_exists(self, user_id: int) -> bool:
-        return self.db.get(User, user_id) is not None
 
     def list(
         self,

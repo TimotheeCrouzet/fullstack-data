@@ -2,6 +2,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.api_client import ApiError, api_client
+from app.auth import Token
 from app.templating import templates
 
 router = APIRouter()
@@ -11,6 +12,7 @@ router = APIRouter()
 def create_reservation(
     request: Request,
     item_id: int,
+    token: Token,
     date_debut: str = Form(),
     date_fin: str = Form(),
 ) -> Response:
@@ -18,16 +20,16 @@ def create_reservation(
         api_client.create_reservation(
             {
                 "item_id": item_id,
-                "borrower_id": 1,  # TODO séance 5 : utiliser l'utilisateur connecté
                 "date_debut": date_debut,
                 "date_fin": date_fin,
-            }
+            },
+            token=token,
         )
     except ApiError as exc:
         if exc.status_code not in {409, 422}:
             raise
         item = api_client.get_item(item_id)
-        reservations = api_client.list_reservations(item_id)
+        reservations = api_client.list_reservations(item_id, token=token)
         return templates.TemplateResponse(
             request,
             "items/detail.html",
@@ -44,10 +46,10 @@ def create_reservation(
 
 @router.post("/reservations/{reservation_id}")
 def cancel_reservation(
-    reservation_id: int, item_id: int = Form()
+    reservation_id: int, token: Token, item_id: int = Form()
 ) -> RedirectResponse:
     try:
-        api_client.cancel_reservation(reservation_id)
+        api_client.cancel_reservation(reservation_id, token=token)
     except ApiError as exc:
         if exc.status_code != 409:
             raise

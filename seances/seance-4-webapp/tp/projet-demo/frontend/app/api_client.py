@@ -28,9 +28,12 @@ class ApiClient:
     def __init__(self, base_url: str, timeout: float = 10) -> None:
         self._http = httpx.Client(base_url=base_url, timeout=timeout)
 
-    def _send(self, method: str, url: str, **kwargs: Any) -> Any:
+    def _send(
+        self, method: str, url: str, *, token: str | None = None, **kwargs: Any
+    ) -> Any:
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
         try:
-            response = self._http.request(method, url, **kwargs)
+            response = self._http.request(method, url, headers=headers, **kwargs)
         except httpx.RequestError as exc:
             raise ApiError(503, "Le service est momentanément indisponible.") from exc
         if response.is_error:
@@ -47,18 +50,47 @@ class ApiClient:
     def get_item(self, item_id: int) -> dict[str, Any]:
         return self._send("GET", f"/items/{item_id}")
 
-    def create_item(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return self._send("POST", "/items", json=payload)
+    def create_item(
+        self, payload: dict[str, Any], *, token: str | None = None
+    ) -> dict[str, Any]:
+        return self._send("POST", "/items", token=token, json=payload)
 
-    def list_reservations(self, item_id: int) -> list[dict[str, Any]]:
-        return self._send("GET", "/reservations", params={"item_id": item_id})
-
-    def create_reservation(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return self._send("POST", "/reservations", json=payload)
-
-    def cancel_reservation(self, reservation_id: int) -> dict[str, Any]:
+    def list_reservations(
+        self, item_id: int, *, token: str | None = None
+    ) -> list[dict[str, Any]]:
         return self._send(
-            "PATCH", f"/reservations/{reservation_id}", json={"statut": "annulee"}
+            "GET", "/reservations", token=token, params={"item_id": item_id}
+        )
+
+    def create_reservation(
+        self, payload: dict[str, Any], *, token: str | None = None
+    ) -> dict[str, Any]:
+        return self._send("POST", "/reservations", token=token, json=payload)
+
+    def cancel_reservation(
+        self, reservation_id: int, *, token: str | None = None
+    ) -> dict[str, Any]:
+        return self._send(
+            "PATCH",
+            f"/reservations/{reservation_id}",
+            token=token,
+            json={"statut": "annulee"},
+        )
+
+    def login(self, email: str, password: str) -> dict[str, Any]:
+        return self._send(
+            "POST",
+            "/auth/login",
+            data={"username": email, "password": password},
+        )
+
+    def register(
+        self, email: str, password: str, display_name: str
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST",
+            "/auth/register",
+            json={"email": email, "password": password, "display_name": display_name},
         )
 
 

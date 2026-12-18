@@ -10,5 +10,9 @@ class ConflictError(BusinessError):
     pass
 
 
+class EmailAlreadyUsedError(ConflictError):
+    pass
+
+
 class ForbiddenError(BusinessError):
     pass

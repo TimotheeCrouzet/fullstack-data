@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Item, Reservation, User
+from app.models import Item, Reservation
 
 
 class ReservationRepository:
@@ -15,9 +15,6 @@ class ReservationRepository:
 
     def get_item(self, item_id: int) -> Item | None:
         return self.db.get(Item, item_id)
-
-    def user_exists(self, user_id: int) -> bool:
-        return self.db.get(User, user_id) is not None
 
     def list(self, *, item_id: int | None = None, skip: int = 0, limit: int = 20) -> list[Reservation]:
         query = select(Reservation)
