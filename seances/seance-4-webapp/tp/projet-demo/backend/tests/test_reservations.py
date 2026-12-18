@@ -200,12 +200,19 @@ def test_ac_01_4_reservation_absente_ne_peut_pas_etre_cloturee(
     assert response.status_code == 404
 
 
+@pytest.mark.parametrize("statut_final", ["annulee", "terminee"])
 def test_ac_01_5_seule_reservation_active_peut_etre_cloturee(
-    client_alice: TestClient, client_bob: TestClient, reservation_active: Reservation
+    client_alice: TestClient,
+    client_bob: TestClient,
+    reservation_active: Reservation,
+    statut_final: str,
 ) -> None:
-    assert client_bob.patch(
-        f"/reservations/{reservation_active.id}", json={"statut": "annulee"}
-    ).status_code == 200
+    if statut_final == "annulee":
+        assert client_bob.patch(
+            f"/reservations/{reservation_active.id}", json={"statut": "annulee"}
+        ).status_code == 200
+    else:
+        reservation_active.statut = statut_final
 
     response = client_alice.post(f"/reservations/{reservation_active.id}/complete")
 
