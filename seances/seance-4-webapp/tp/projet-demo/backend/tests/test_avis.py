@@ -1,8 +1,10 @@
 from sqlalchemy import inspect
+from datetime import date
+
 from sqlalchemy.orm import Session
 import pytest
 
-from app.models import Reservation
+from app.models import Item, Reservation, User
 
 
 def test_contraintes_avis_sont_installees(db: Session) -> None:
@@ -93,3 +95,41 @@ def test_ac_02_2_anonyme_ne_peut_pas_laisser_avis(
     )
 
     assert response.status_code == 401
+
+
+def test_ac_03_1_annonce_affiche_moyenne_et_nombre_avis(
+    client_bob, client_carol, client, db: Session, item_velo: Item,
+    reservation_active: Reservation, carol: User
+) -> None:
+    reservation_active.statut = "terminee"
+    second = Reservation(
+        item_id=item_velo.id,
+        borrower_id=carol.id,
+        date_debut=date(2099, 10, 1),
+        date_fin=date(2099, 10, 5),
+        statut="terminee",
+    )
+    db.add(second)
+    db.flush()
+    assert client_bob.post(
+        f"/reservations/{reservation_active.id}/avis", json={"note": 4}
+    ).status_code == 201
+    assert client_carol.post(
+        f"/reservations/{second.id}/avis", json={"note": 5}
+    ).status_code == 201
+
+    response = client.get(f"/items/{item_velo.id}")
+
+    assert response.status_code == 200
+    assert response.json()["note_moyenne"] == 4.5
+    assert response.json()["nombre_avis"] == 2
+
+
+def test_ac_03_2_annonce_sans_avis_affiche_zero(
+    client, item_velo: Item
+) -> None:
+    response = client.get(f"/items/{item_velo.id}")
+
+    assert response.status_code == 200
+    assert response.json()["note_moyenne"] is None
+    assert response.json()["nombre_avis"] == 0

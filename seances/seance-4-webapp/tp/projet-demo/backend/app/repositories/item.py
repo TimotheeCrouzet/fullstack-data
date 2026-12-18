@@ -1,7 +1,7 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Item
+from app.models import Avis, Item, Reservation
 
 
 class ItemRepository:
@@ -10,6 +10,17 @@ class ItemRepository:
 
     def get(self, item_id: int) -> Item | None:
         return self.db.get(Item, item_id)
+
+    def reputations(self, item_ids: list[int]) -> dict[int, tuple[float, int]]:
+        if not item_ids:
+            return {}
+        rows = self.db.execute(
+            select(Reservation.item_id, func.avg(Avis.note), func.count(Avis.id))
+            .join(Avis, Avis.reservation_id == Reservation.id)
+            .where(Reservation.item_id.in_(item_ids))
+            .group_by(Reservation.item_id)
+        )
+        return {item_id: (round(float(avg), 2), count) for item_id, avg, count in rows}
 
     def list(
         self,
