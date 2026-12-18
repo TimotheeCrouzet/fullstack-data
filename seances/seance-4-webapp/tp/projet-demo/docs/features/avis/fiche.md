@@ -1,7 +1,9 @@
 # Fiche feature — avis sur les prêts terminés
 
-**Statut** : validée  
-**Auteurs** : équipe GearShare  
+**Statut** : validée
+
+**Auteurs** : équipe GearShare
+
 **Date** : 2026-12-18
 
 ## 1. Le problème
