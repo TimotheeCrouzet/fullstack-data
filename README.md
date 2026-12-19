@@ -19,11 +19,8 @@ docker compose up --build -d
 docker compose ps
 ```
 
-`--build` construit les images ; `-d` laisse les services tourner en arrière-plan. Les migrations
-et les données de démonstration sont préparées automatiquement.
-
-`JWT_SECRET` dans `.env.example` est un placeholder public pour le lancement local uniquement. Pas
-besoin de le générer ; ne pas l’utiliser pour un déploiement.
+`JWT_SECRET` dans `.env.example` fonctionne en local ; c’est une valeur publique de démo, à
+remplacer avant déploiement.
 
 ### Ouvrir l’application
 
@@ -31,9 +28,10 @@ besoin de le générer ; ne pas l’utiliser pour un déploiement.
 - Catalogue : <http://localhost:8080/items>
 - API : <http://localhost:8000/docs>
 
-Comptes démo : `alice@gearshare.local`, `bilal@gearshare.local`, `camille@gearshare.local`
+Le seed crée ces trois comptes de démonstration : `alice@gearshare.local`,
+`bilal@gearshare.local`, `camille@gearshare.local`.
 
-Mot de passe : `GearShareDemo2026!`
+Mot de passe commun : `GearShareDemo2026!`
 
 ## GearShare — reprise et arrêt
 
