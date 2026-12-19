@@ -1,77 +1,87 @@
 # GearShare et les TPs
 
-Ce dépôt réunit l’application GearShare et les supports de cours avec leurs projets de TP.
+- `gearshare/` : projet de groupe.
+- `seances/` : cours et projets de TP.
 
-## Structure
+## GearShare — premier lancement
 
-```text
-.
-├── gearshare/   Application du groupe : API, frontend, tests et Docker Compose
-├── seances/     Cours et projets de TP
-└── templates/   Modèles de fiches et de plans de feature
-```
-
-Les consignes propres à chaque séance restent dans `seances/`. GearShare est le projet cumulatif du groupe ; les copies des TP servent aux exercices du cours.
-
-## Lancer GearShare
-
-À la première configuration, depuis la racine du dépôt :
+Prérequis : Git et Docker Desktop démarré. Aucun Python, PostgreSQL, Node.js ou OpenSSL à
+installer sur l’ordinateur.
 
 ```bash
-cd gearshare
+cd ~/Documents
+mkdir -p fullstack
+cd fullstack
+git clone https://github.com/TimotheeCrouzet/fullstack-data.git fullstack-data-application-2026
+cd fullstack-data-application-2026/gearshare
 test -f .env || cp .env.example .env
-openssl rand -hex 32
-```
-
-Copiez la clé affichée par `openssl` dans `JWT_SECRET` de `gearshare/.env`. Gardez cette clé locale ; ne régénérez pas une clé à chaque démarrage.
-
-À chaque démarrage, depuis la racine du dépôt :
-
-```bash
-cd gearshare
 docker compose up --build -d
 docker compose ps
 ```
 
-Le frontend est disponible sur <http://localhost:8080> et la documentation de l’API sur <http://localhost:8000/docs>. Les migrations et le seed de démonstration sont exécutés automatiquement. Les comptes démo utilisent le mot de passe `GearShareDemo2026!`.
+`JWT_SECRET` dans `.env.example` fonctionne en local ; c’est une valeur publique de démo, à
+remplacer avant déploiement.
 
-Pour arrêter GearShare, depuis `gearshare/` :
+### Ouvrir l’application
+
+- Accueil : <http://localhost:8080>
+- Catalogue : <http://localhost:8080/items>
+- API : <http://localhost:8000/docs>
+
+Le seed crée ces trois comptes de démonstration : `alice@gearshare.local`,
+`bilal@gearshare.local`, `camille@gearshare.local`.
+
+Mot de passe commun : `GearShareDemo2026!`
+
+## GearShare — reprise et arrêt
+
+Reprise après fermeture de Docker ou de l’ordinateur :
+
+```bash
+cd ~/Documents/fullstack/fullstack-data-application-2026/gearshare
+docker compose up -d
+docker compose ps
+```
+
+Arrêt, sans supprimer les données de la base :
 
 ```bash
 docker compose down
 ```
 
-Pour lancer les tests backend depuis `gearshare/`, créez la base de test une fois par volume PostgreSQL, puis lancez pytest :
+## Commandes utiles (depuis `gearshare/`)
+
+```bash
+docker compose logs -f                          # suivre les journaux ; Ctrl+C les ferme
+docker compose exec db psql -U gearshare -d gearshare  # ouvrir PostgreSQL
+```
+
+Quitter `psql` : `\q`. Pour reconstruire après une modification de dépendances ou de Dockerfile :
+`docker compose up --build -d`.
+
+### Tests backend (facultatif)
+
+Créer la base de test une seule fois par volume PostgreSQL, puis lancer les tests :
 
 ```bash
 docker compose exec db createdb -U gearshare gearshare_test
 docker compose run --rm backend pytest
 ```
 
-## Lancer le projet de TP
+Si `gearshare_test` existe déjà, passer la première commande. Les tests utilisent cette base, pas
+la base de démonstration.
 
-Le projet de démonstration de la séance 4 est dans `seances/seance-4-webapp/tp/projet-demo/`. À la première configuration, depuis la racine du dépôt :
+## TP séance 4 (facultatif)
+
+GearShare et le TP utilisent les mêmes ports. Arrêter l’un avant de démarrer l’autre.
 
 ```bash
-cd seances/seance-4-webapp/tp/projet-demo
+cd ~/Documents/fullstack/fullstack-data-application-2026/seances/seance-4-webapp/tp/projet-demo
 test -f .env || cp .env.example .env
-openssl rand -hex 32
-```
-
-Copiez la clé affichée par `openssl` dans `JWT_SECRET` de ce dossier `.env`. Gardez cette clé locale ; ne la régénérez pas à chaque démarrage.
-
-À chaque démarrage, depuis la racine du dépôt :
-
-```bash
-cd seances/seance-4-webapp/tp/projet-demo
 docker compose up --build -d
 docker compose ps
 ```
 
-Le frontend répond sur <http://localhost:8080> et l’API sur <http://localhost:8000/docs>. Pour arrêter le TP, exécutez `docker compose down` depuis son dossier.
+Frontend : <http://localhost:8080> · API : <http://localhost:8000/docs>
 
-GearShare et le TP de la séance 4 utilisent les mêmes ports. Arrêtez l’un avant de démarrer l’autre.
-
-## Clés et configuration locale
-
-Pour chaque installation, générez une clé `JWT_SECRET` propre à son `.env` avec `openssl rand -hex 32`. Ne partagez pas cette clé et ne commitez jamais les fichiers `.env`.
+Arrêt depuis le dossier du TP : `docker compose down`.
