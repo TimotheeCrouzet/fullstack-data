@@ -58,6 +58,14 @@ de la séance 6, l'essentiel de votre application existe.
 - Sujet du projet : GearShare, identique pour tous les groupes
 - Grille d'évaluation : voir [PRESENTATION.md](PRESENTATION.md#8-lévaluation)
 
+## Organisation de ce dépôt
+
+- `seances/` contient les supports de cours, les consignes et les copies pédagogiques des TPs.
+  Les dossiers `projet-demo` sont des étapes de travail des séances ; certains fichiers s'y
+  répètent volontairement.
+- [`projet/`](projet/README.md) contient l'application GearShare cumulative du groupe, initialisée
+  depuis le résultat du TP 5 et prolongée avec les features du projet.
+
 ## Templates réutilisables
 
 À copier et adapter dans votre propre dépôt de projet :
