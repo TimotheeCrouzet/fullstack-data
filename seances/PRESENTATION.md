@@ -266,9 +266,12 @@ sur un agent qui tourne en rond, venez me voir ou sollicitez un autre groupe.
 
 ```text
 .
-├── PRESENTATION.md   ← vous êtes ici
-├── OUTILS.md          ← installation des outils, à faire avant la séance 1
-├── README.md         ← l'index et le calendrier
-├── seances/          ← les 7 séances : un dossier cours/ et un dossier tp/ par séance
-└── templates/        ← modèles à copier dans votre dépôt (fiche feature, plan d'implémentation)
+├── README.md         ← organisation du dépôt et commandes pour lancer GearShare et un TP
+├── gearshare/        ← l'application cumulative du groupe
+├── seances/          ← cours, consignes et copies pédagogiques des TPs
+│   ├── README.md     ← index et calendrier du module
+│   ├── PRESENTATION.md
+│   ├── OUTILS.md     ← installation des outils, à faire avant la séance 1
+│   └── seance-*/     ← supports et TPs de chaque séance
+└── templates/        ← modèles de fiche feature et de plan d'implémentation
 ```

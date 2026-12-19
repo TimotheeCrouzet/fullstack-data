@@ -12,14 +12,14 @@
 - faire générer une ressource complète par Copilot, puis la reviewer.
 
 Le thème est celui du projet : **GearShare**, une plateforme de prêt de matériel entre étudiants
-(voir [le sujet](../../../projet/sujet.md)). On travaille ici sur la ressource `items` (le matériel).
+(voir [la présentation du projet](../../PRESENTATION.md#4-ce-que-vous-allez-construire)). On travaille ici sur la ressource `items` (le matériel).
 
 ## Prérequis
 
 - Docker Desktop lancé (`docker run hello-world` fonctionne).
 - Python 3.11+ installé localement (pour l'autocomplétion de l'éditeur ; l'exécution se fait dans
   le conteneur).
-- VS Code avec GitHub Copilot configuré (voir [INTRO.md](../../../OUTILS.md)).
+- VS Code avec GitHub Copilot configuré (voir [OUTILS.md](../../OUTILS.md)).
 
 **Aucune base de données dans ce TP** : on stocke tout dans un dictionnaire en mémoire. C'est
 volontaire, et c'est ce qu'on corrigera à partir de la séance 3.

@@ -2,7 +2,7 @@
 
 Application de prêt de matériel entre étudiants. Ce dossier contient le projet cumulatif, parti
 du socle des TPs et prolongé avec ses nouvelles fonctionnalités. Les supports et copies
-pédagogiques des TPs restent dans `seances/`.
+pédagogiques des TPs restent dans `../seances/`.
 
 ## Démarrer
 

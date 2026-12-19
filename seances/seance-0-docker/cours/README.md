@@ -170,7 +170,7 @@ Ces trois points clés expliquent pourquoi les conteneurs ne sont pas juste "une
 d'installer une application" : ils alignent le déploiement logiciel sur les besoins d'itération
 rapide (agile), d'automatisation (DevOps), de fiabilité (infrastructure immuable) et de montée
 en charge (scaling horizontal) qui dominent l'industrie aujourd'hui. C'est pour ça que la stack
-imposée pour votre projet (voir `projet/sujet.md`) repose sur Docker et Docker Compose dès la
+imposée pour votre projet (voir la [présentation du projet](../../PRESENTATION.md#4-ce-que-vous-allez-construire)) repose sur Docker et Docker Compose dès la
 séance 1.
 
 ## 3. Terminologie Docker
