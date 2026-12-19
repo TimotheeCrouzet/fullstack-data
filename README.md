@@ -7,7 +7,7 @@ Ce dépôt réunit l’application GearShare du groupe et les supports de cours 
 ```text
 .
 ├── gearshare/   Application du groupe : API, frontend, tests et Docker Compose
-├── seances/     Cours et projets de TP du professeur
+├── seances/     Cours et projets de TP
 └── templates/   Modèles de fiches et de plans de feature
 ```
 
@@ -74,4 +74,4 @@ GearShare et le TP de la séance 4 utilisent les mêmes ports. Arrêtez l’un a
 
 ## Clés et configuration locale
 
-Chaque personne génère sa propre valeur `JWT_SECRET` pour chacun de ses fichiers `.env`, y compris le professeur. Ne réutilisez pas une clé partagée et ne commitez jamais `.env` : seuls les fichiers `.env.example` sans secret personnel sont suivis par Git.
+Pour chaque installation, générez une clé `JWT_SECRET` propre à son `.env` avec `openssl rand -hex 32`. Ne partagez pas cette clé et ne commitez jamais les fichiers `.env`.
