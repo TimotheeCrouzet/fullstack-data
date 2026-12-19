@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1>Proposer un objet</h1>
+<p class="page-intro">Donnez une seconde vie à votre matériel en le partageant.</p>
 
 {% if errors %}
   <ul class="alerte alerte-erreur" role="alert">
@@ -11,7 +12,7 @@
   </ul>
 {% endif %}
 
-<form method="post" action="/items">
+<form class="form-panel" method="post" action="/items">
   <label for="titre">Titre</label>
   <input id="titre" name="titre" type="text" required minlength="3" value="{{ values.titre }}">
 

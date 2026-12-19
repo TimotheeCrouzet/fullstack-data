@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}GearShare — Les objets faits pour circuler{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+
+{% block content %}
+<svg class="illustration-definitions" aria-hidden="true" focusable="false">
+  <symbol id="gear-drill" viewBox="0 0 640 520">
+    <path d="M136 183h205c28 0 49 17 64 42l22 36c9 15 3 35-12 44l-53 34H256l-25-38h-78c-21 0-37-15-37-36v-45c0-21 8-37 20-37Z" fill="#ffd94f" stroke="#17192f" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M351 188h54c22 0 35 13 44 31l22 42-16 45h-65l18-38-22-39h-47Z" fill="#ff7057" stroke="#17192f" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M449 230h91v54h-91l-16-22Z" fill="#a9b5d7" stroke="#17192f" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M540 240h52v34h-52" fill="none" stroke="#17192f" stroke-width="8" stroke-linecap="round"/>
+    <path d="M262 337h111l-7 91c-1 16-12 27-29 27h-43c-16 0-26-10-28-26Z" fill="#ff7057" stroke="#17192f" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M276 427h93l4 35c1 10-7 18-18 18h-76c-10 0-16-7-15-17Z" fill="#17192f" stroke="#17192f" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M267 333c-4-25-3-39 6-48 8-8 20-7 26 1 5 7 3 17 2 27" fill="#fff7e2" stroke="#17192f" stroke-width="8" stroke-linecap="round"/>
+    <path d="M128 213h55m-55 19h40m-40 19h31" fill="none" stroke="#fff7e2" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="390" cy="216" r="8" fill="#17192f"/>
+    <path d="M315 207h22m-22 15h15" fill="none" stroke="#17192f" stroke-width="7" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="landing">
+  <section class="home-hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="hero-kicker"><span aria-hidden="true">✳</span> Le matériel mérite de bouger</p>
+      <h1 id="hero-title">Un outil.<br>Plusieurs<br>projets.</h1>
+      <p class="hero-intro">Les bons objets sont faits pour servir. GearShare les fait passer d’un projet à l’autre.</p>
+      <div class="hero-actions">
+        <a class="button button-bright" href="/items">Voir les objets</a>
+        <a class="hero-text-link" href="#comment-ca-marche">Découvrir le principe <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="hero-art" aria-label="Illustration d’une perceuse qui s’apprête à circuler">
+      <svg class="hero-doodle" viewBox="0 0 640 520" role="img" aria-labelledby="hero-doodle-title">
+        <title id="hero-doodle-title">Une perceuse prête à être partagée</title>
+        <circle class="hero-sun" cx="352" cy="257" r="190"/>
+        <path class="hero-orbit" d="M49 381C100 455 217 473 318 440c112-37 234-128 234-238 0-64-39-111-87-127"/>
+        <path class="hero-spark" d="m488 73 12 27 28 8-27 12-8 28-12-27-28-8 27-12z"/>
+        <path class="hero-spark hero-spark-small" d="m142 104 7 16 17 5-16 7-5 17-7-16-17-5 16-7z"/>
+        <use href="#gear-drill" class="hero-drill"/>
+      </svg>
+      <span class="hero-sticker">emprunte<br>et relance</span>
+    </div>
+    <a class="scroll-cue" href="#comment-ca-marche"><span></span>Faire défiler</a>
+  </section>
+
+  <section class="story-section" id="comment-ca-marche" aria-labelledby="story-title">
+    <div class="story-heading">
+      <p class="section-kicker">Comment ça marche</p>
+      <h2 id="story-title">Un objet.<br>Trois temps.</h2>
+      <p>Un prêt simple, du premier clic au dernier coup de tournevis.</p>
+    </div>
+    <div class="story-layout" data-step="0">
+      <div class="story-steps">
+        <article class="story-step is-active" data-step="0">
+          <span class="step-number">01</span>
+          <div><h3>Vous le proposez</h3><p>Un titre, quelques détails, un tarif. L’objet entre dans le catalogue.</p></div>
+        </article>
+        <article class="story-step" data-step="1">
+          <span class="step-number">02</span>
+          <div><h3>Quelqu’un le réserve</h3><p>Les dates sont choisies, le prochain projet peut commencer.</p></div>
+        </article>
+        <article class="story-step" data-step="2">
+          <span class="step-number">03</span>
+          <div><h3>Il repart en circulation</h3><p>Le prêt se clôture, un avis se dépose, et l’objet est prêt pour la suite.</p></div>
+        </article>
+      </div>
+      <div class="story-art" aria-hidden="true">
+        <svg viewBox="0 0 600 720" class="story-illustration" focusable="false">
+          <path class="story-route" d="M155 51c195 2 309 84 289 187-16 84-207 105-267 193-65 96 23 201 189 231"/>
+          <circle class="route-dot route-dot-one" cx="155" cy="51" r="15"/>
+          <circle class="route-dot route-dot-two" cx="444" cy="238" r="15"/>
+          <circle class="route-dot route-dot-three" cx="366" cy="662" r="15"/>
+          <path class="route-doodle" d="m101 111-17 13 20 4m343 88 22-4-7-17m-81 388 20 13-21 7"/>
+          <use href="#gear-drill" class="story-drill" x="65" y="205" width="470" height="382"/>
+          <text class="story-art-caption" x="80" y="636">À VOUS DE JOUER</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalogue-preview" aria-labelledby="catalogue-title">
+    <div class="section-topline">
+      <div><p class="section-kicker">Le catalogue</p><h2 id="catalogue-title">Prêt pour le prochain projet ?</h2></div>
+      <a class="arrow-link" href="/items">Tout le catalogue <span aria-hidden="true">↗</span></a>
+    </div>
+    {% if items %}
+      <ul class="home-item-list">
+        {% for item in items %}
+          <li class="home-item">
+            <a href="/items/{{ item.id }}" class="home-item-link">
+              <span class="home-item-title">{{ item.titre }}</span>
+              <span class="status {{ '' if item.disponible else 'status-unavailable' }}">{{ "Disponible" if item.disponible else "Indisponible" }}</span>
+              <span class="item-price">{{ item.tarif_jour }} € <small>/ jour</small></span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="catalogue-empty"><p>Le catalogue attend ses premiers objets.</p><a href="/items">Voir le catalogue</a></div>
+    {% endif %}
+  </section>
+
+  <section class="home-closer" aria-labelledby="closer-title">
+    <p class="section-kicker">La suite est entre vos mains</p>
+    <h2 id="closer-title">Faisons tourner<br>les bons outils.</h2>
+    <a class="button button-dark" href="/items">Explorer les objets <span aria-hidden="true">↗</span></a>
+    <svg class="closer-scribble" viewBox="0 0 220 130" aria-hidden="true"><path d="M9 99C47 8 147 1 210 42c-21 4-28 15-30 30m29-30-19-22"/></svg>
+  </section>
+</div>
+
+<script>
+  (() => {
+    const story = document.querySelector(".story-layout");
+    const steps = document.querySelectorAll(".story-step");
+    if (!story || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!current) return;
+      story.dataset.step = current.target.dataset.step;
+      steps.forEach((step) => step.classList.toggle("is-active", step === current.target));
+    }, { rootMargin: "-38% 0px -38% 0px", threshold: [0, 0.5, 1] });
+    steps.forEach((step) => observer.observe(step));
+  })();
+</script>
+{% endblock %}
