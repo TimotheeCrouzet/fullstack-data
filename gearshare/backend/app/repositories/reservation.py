@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Item, Reservation
@@ -13,11 +13,45 @@ class ReservationRepository:
     def get(self, reservation_id: int) -> Reservation | None:
         return self.db.get(Reservation, reservation_id)
 
+    def get_for_update(self, reservation_id: int) -> Reservation | None:
+        self.db.flush()
+        query = (
+            select(Reservation)
+            .where(Reservation.id == reservation_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return self.db.scalar(query)
+
     def get_item(self, item_id: int) -> Item | None:
         return self.db.get(Item, item_id)
 
-    def list(self, *, item_id: int | None = None, skip: int = 0, limit: int = 20) -> list[Reservation]:
+    def lock_item(self, item_id: int) -> Item | None:
+        self.db.flush()
+        query = (
+            select(Item)
+            .where(Item.id == item_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return self.db.scalar(query)
+
+    def list(
+        self,
+        *,
+        current_user_id: int,
+        item_id: int | None = None,
+        skip: int = 0,
+        limit: int = 20,
+    ) -> list[Reservation]:
         query = select(Reservation)
+        query = query.join(Reservation.item).where(
+            or_(
+                Reservation.statut.notin_(("en_attente", "refusee")),
+                Reservation.borrower_id == current_user_id,
+                Item.owner_id == current_user_id,
+            )
+        )
         if item_id is not None:
             query = query.where(Reservation.item_id == item_id)
         return list(self.db.scalars(query.offset(skip).limit(limit)))

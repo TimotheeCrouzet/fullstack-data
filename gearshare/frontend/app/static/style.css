@@ -164,6 +164,8 @@ h3 { font-size: 1.1rem; }
 .status::before { width: 0.52rem; height: 0.52rem; border-radius: 50%; background: var(--disponible); content: ""; }
 .status-unavailable { color: var(--texte-doux); }
 .status-unavailable::before { background: #89958e; }
+.status-pending { color: var(--bleu-profond); }
+.status-pending::before { background: var(--bleu-profond); }
 
 .item-summary, .form-panel, .reservation-entry, .notice-panel, .empty-state {
   border: 1px solid var(--trait);

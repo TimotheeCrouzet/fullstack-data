@@ -21,7 +21,7 @@
 {% endif %}
 
 <section aria-labelledby="reservation-title">
-  <h2 id="reservation-title">Réserver cet objet</h2>
+  <h2 id="reservation-title">Demander cet objet</h2>
   {% if item.disponible %}
     <form class="form-panel reservation-form" method="post" action="/items/{{ item.id }}/reservations">
       <label for="date_debut">Date de début</label>
@@ -30,7 +30,7 @@
       <label for="date_fin">Date de fin</label>
       <input id="date_fin" name="date_fin" type="date" required value="{{ values.date_fin if values else '' }}">
 
-      <button type="submit">Réserver</button>
+      <button type="submit">Envoyer la demande</button>
     </form>
   {% else %}
     <p class="empty-state">Cet objet n’est pas disponible pour le moment.</p>
@@ -45,23 +45,41 @@
         <li class="reservation-entry">
           <div>
             <p>Du {{ reservation.date_debut }} au {{ reservation.date_fin }}</p>
-            <span class="status {% if reservation.statut != 'active' %}status-unavailable{% endif %}">
-              {% if reservation.statut == "active" %}En cours{% elif reservation.statut == "terminee" %}Terminée{% else %}Annulée{% endif %}
+            <span class="status {% if reservation.statut in ('annulee', 'refusee') %}status-unavailable{% elif reservation.statut == 'en_attente' %}status-pending{% endif %}">
+              {% if reservation.statut == "en_attente" %}En attente{% elif reservation.statut == "active" %}Acceptée{% elif reservation.statut == "refusee" %}Refusée{% elif reservation.statut == "terminee" %}Terminée{% else %}Annulée{% endif %}
             </span>
           </div>
-          {% if reservation.statut == "active" %}
+          {% if reservation.statut == "en_attente" and item.owner_id == current_user_id %}
             <div class="reservation-actions">
-              <form method="post" action="/reservations/{{ reservation.id }}">
+              <form method="post" action="/reservations/{{ reservation.id }}/accept">
                 <input type="hidden" name="item_id" value="{{ item.id }}">
-                <button class="button-secondary" type="submit">Annuler</button>
+                <button type="submit">Accepter</button>
               </form>
-              {% if item.owner_id == current_user_id %}
+              <form method="post" action="/reservations/{{ reservation.id }}/reject">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <button class="button-secondary" type="submit">Refuser</button>
+              </form>
+            </div>
+          {% elif reservation.statut == "en_attente" and reservation.borrower_id == current_user_id %}
+            <form method="post" action="/reservations/{{ reservation.id }}">
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <button class="button-secondary" type="submit">Annuler ma demande</button>
+            </form>
+          {% elif reservation.statut == "active" %}
+            {% if reservation.borrower_id == current_user_id or item.owner_id == current_user_id %}
+              <div class="reservation-actions">
+                <form method="post" action="/reservations/{{ reservation.id }}">
+                  <input type="hidden" name="item_id" value="{{ item.id }}">
+                  <button class="button-secondary" type="submit">Annuler</button>
+                </form>
+                {% if item.owner_id == current_user_id %}
                 <form method="post" action="/reservations/{{ reservation.id }}/complete">
                   <input type="hidden" name="item_id" value="{{ item.id }}">
                   <button type="submit">Clôturer le prêt</button>
                 </form>
-              {% endif %}
-            </div>
+                {% endif %}
+              </div>
+            {% endif %}
           {% elif reservation.statut == "terminee" and reservation.borrower_id == current_user_id %}
             <form class="reservation-review" method="post" action="/reservations/{{ reservation.id }}/avis">
               <input type="hidden" name="item_id" value="{{ item.id }}">
