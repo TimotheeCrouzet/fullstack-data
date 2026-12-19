@@ -1,6 +1,6 @@
 # GearShare et les TPs
 
-Ce dépôt réunit l’application GearShare du groupe et les supports de cours avec leurs projets de TP.
+Ce dépôt réunit l’application GearShare et les supports de cours avec leurs projets de TP.
 
 ## Structure
 
