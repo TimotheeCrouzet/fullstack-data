@@ -1,58 +1,77 @@
 # GearShare et les TPs
 
-Ce dépôt contient à la fois les supports et copies des TPs du cours, et le projet GearShare du
-groupe.
+Ce dépôt réunit l’application GearShare du groupe et les supports de cours avec leurs projets de TP.
 
 ## Structure
 
-- [`seances/`](seances/README.md) contient les cours, les consignes et les copies pédagogiques des
-  TPs. [`PRESENTATION.md`](seances/PRESENTATION.md) décrit le module et son évaluation ;
-  [`OUTILS.md`](seances/OUTILS.md) explique l'installation des outils.
-- [`gearshare/`](gearshare/README.md) contient l'application cumulative du groupe, partie du
-  résultat des TPs et prolongée avec des fonctionnalités de projet.
-- [`templates/`](templates/) contient les modèles de fiche feature et de plan.
+```text
+.
+├── gearshare/   Application du groupe : API, frontend, tests et Docker Compose
+├── seances/     Cours et projets de TP
+└── templates/   Modèles de fiches et de plans de feature
+```
 
-Les dossiers `projet-demo` dans `seances/` sont des copies de travail propres aux TPs. Ils peuvent
-répéter des fichiers et ne remplacent pas le projet cumulatif dans `gearshare/`.
+Les consignes propres à chaque séance restent dans `seances/`. GearShare est le projet cumulatif du groupe ; les copies des TP servent aux exercices du cours.
 
 ## Lancer GearShare
 
-Depuis la racine du dépôt :
+À la première configuration, depuis la racine du dépôt :
 
 ```bash
 cd gearshare
 test -f .env || cp .env.example .env
+openssl rand -hex 32
+```
+
+Copiez la clé affichée par `openssl` dans `JWT_SECRET` de `gearshare/.env`. Gardez cette clé locale ; ne régénérez pas une clé à chaque démarrage.
+
+À chaque démarrage, depuis la racine du dépôt :
+
+```bash
+cd gearshare
 docker compose up --build -d
 docker compose ps
 ```
 
-Le frontend est sur <http://localhost:8080> et la documentation API sur
-<http://localhost:8000/docs>. Remplace le `JWT_SECRET` factice dans `.env` par une clé locale ; ne
-commite jamais ce fichier. Les migrations existantes s'appliquent au démarrage.
+Le frontend est disponible sur <http://localhost:8080> et la documentation de l’API sur <http://localhost:8000/docs>. Les migrations et le seed de démonstration sont exécutés automatiquement. Les comptes démo utilisent le mot de passe `GearShareDemo2026!`.
 
-Pour lancer les tests, crée d'abord la base de test une seule fois par volume PostgreSQL, puis
-exécute la suite :
+Pour arrêter GearShare, depuis `gearshare/` :
+
+```bash
+docker compose down
+```
+
+Pour lancer les tests backend depuis `gearshare/`, créez la base de test une fois par volume PostgreSQL, puis lancez pytest :
 
 ```bash
 docker compose exec db createdb -U gearshare gearshare_test
 docker compose run --rm backend pytest
 ```
 
-Si `gearshare_test` existe déjà, passe directement à la commande pytest.
+## Lancer le projet de TP
 
-## Lancer le TP de la séance 4
-
-Le projet de démonstration utilisé pour les TPs de frontend et backend/BDD se trouve dans
-`seances/seance-4-webapp/tp/projet-demo/`. Depuis la racine du dépôt :
+Le projet de démonstration de la séance 4 est dans `seances/seance-4-webapp/tp/projet-demo/`. À la première configuration, depuis la racine du dépôt :
 
 ```bash
 cd seances/seance-4-webapp/tp/projet-demo
 test -f .env || cp .env.example .env
+openssl rand -hex 32
+```
+
+Copiez la clé affichée par `openssl` dans `JWT_SECRET` de ce dossier `.env`. Gardez cette clé locale ; ne la régénérez pas à chaque démarrage.
+
+À chaque démarrage, depuis la racine du dépôt :
+
+```bash
+cd seances/seance-4-webapp/tp/projet-demo
 docker compose up --build -d
 docker compose ps
 ```
 
-Les autres TPs ont leurs propres dossiers `projet-demo` et consignes de lancement dans `seances/`.
+Le frontend répond sur <http://localhost:8080> et l’API sur <http://localhost:8000/docs>. Pour arrêter le TP, exécutez `docker compose down` depuis son dossier.
 
-GearShare et le TP exposent tous deux les ports `8000` et `8080`. Arrête les services du dossier
-actif avec `docker compose down` avant de lancer l'autre.
+GearShare et le TP de la séance 4 utilisent les mêmes ports. Arrêtez l’un avant de démarrer l’autre.
+
+## Clés et configuration locale
+
+Pour chaque installation, générez une clé `JWT_SECRET` propre à son `.env` avec `openssl rand -hex 32`. Ne partagez pas cette clé et ne commitez jamais les fichiers `.env`.
