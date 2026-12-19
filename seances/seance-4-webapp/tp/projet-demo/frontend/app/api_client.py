@@ -77,6 +77,23 @@ class ApiClient:
             json={"statut": "annulee"},
         )
 
+    def complete_reservation(
+        self, reservation_id: int, *, token: str | None = None
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST", f"/reservations/{reservation_id}/complete", token=token
+        )
+
+    def create_avis(
+        self, reservation_id: int, payload: dict[str, Any], *, token: str | None = None
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST", f"/reservations/{reservation_id}/avis", token=token, json=payload
+        )
+
+    def me(self, *, token: str) -> dict[str, Any]:
+        return self._send("GET", "/auth/me", token=token)
+
     def login(self, email: str, password: str) -> dict[str, Any]:
         return self._send(
             "POST",

@@ -46,3 +46,14 @@ def update_reservation(
     return ReservationService(ReservationRepository(db)).update(
         reservation_id, payload, current_user_id=current_user.id
     )
+
+
+@router.post("/{reservation_id}/complete", response_model=ReservationRead)
+def complete_reservation(
+    db: DbSession,
+    current_user: CurrentUser,
+    reservation_id: int = Path(ge=1),
+):
+    return ReservationService(ReservationRepository(db)).complete(
+        reservation_id, current_user_id=current_user.id
+    )

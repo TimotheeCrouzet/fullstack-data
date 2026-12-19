@@ -9,12 +9,19 @@ class ItemService:
         self.repository = repository
 
     def list_items(self, **filters) -> list[Item]:
-        return self.repository.list(**filters)
+        items = self.repository.list(**filters)
+        reputations = self.repository.reputations([item.id for item in items])
+        for item in items:
+            item.note_moyenne, item.nombre_avis = reputations.get(item.id, (None, 0))
+        return items
 
     def get_item(self, item_id: int) -> Item:
         item = self.repository.get(item_id)
         if item is None:
             raise NotFoundError(f"Item {item_id} introuvable")
+        item.note_moyenne, item.nombre_avis = self.repository.reputations([item_id]).get(
+            item_id, (None, 0)
+        )
         return item
 
     def create_item(self, payload: ItemCreate, *, owner_id: int) -> Item:

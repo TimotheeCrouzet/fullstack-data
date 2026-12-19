@@ -1,0 +1,21 @@
+# GearShare — instructions du projet
+
+- Projet : `backend/` FastAPI, SQLAlchemy, Pydantic, Alembic, PostgreSQL ; `frontend/` FastAPI/Jinja2.
+- Backend : `backend/app/{api,core,db,models,repositories,routers,schemas,services}/` ; tests dans `backend/tests/`.
+- Frontend : routes dans `frontend/app/routers/`, client API dans `api_client.py`, vues dans `templates/`.
+- Démarrer depuis ce dossier : `docker compose up --build -d` ; arrêter : `docker compose down`.
+- Tests : `docker compose run --rm backend pytest` ; sous-ensemble : ajouter `-k <motif>`.
+- Migrations : `docker compose run --rm backend alembic revision --autogenerate -m "description"`.
+- Appliquer les migrations : `docker compose run --rm migrate` (ou `docker compose up migrate`).
+- Ne modifie jamais une migration déjà appliquée ; crée une nouvelle migration réversible.
+- La logique métier et les autorisations vivent dans les services, pas dans les routers.
+- Les routers relient schémas, dépendances, services et codes HTTP ; validation d’entrée dans Pydantic.
+- Les repositories encapsulent les accès SQLAlchemy ; les modèles déclarent les contraintes de données.
+- Les routes d’écriture exigent l’authentification ; l’identité vient du jeton, jamais du corps.
+- Une violation de propriété renvoie `403`, ressource absente `404`, conflit métier `409`, entrée invalide `422`.
+- Les tests d’acceptation portent le nom `test_ac_<story>_<critère>_<description>`.
+- Les critères d’acceptation doivent avoir des tests capables d’échouer si la règle protégée est cassée.
+- Contraintes SQL nommées (`UNIQUE`, `CHECK`, clés étrangères) quand la base peut garantir la règle.
+- N’ajoute aucun secret au code, aux exemples suivis par Git ou aux journaux.
+- Respecte le périmètre et les fichiers prévus par le plan validé ; ne modifie pas les anciens TPs.
+- Préserve les changements locaux existants ; ne réinitialise pas le dépôt.

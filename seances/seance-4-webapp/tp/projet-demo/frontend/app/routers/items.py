@@ -66,10 +66,19 @@ def item_detail_page(
 ) -> HTMLResponse:
     item = api_client.get_item(item_id)
     reservations = api_client.list_reservations(item_id, token=token)
+    current_user = api_client.me(token=token)
     notices = {
         "created": "Réservation créée.",
         "cancelled": "Réservation annulée.",
         "already-cancelled": "Cette réservation est déjà annulée.",
+        "not-active": "Seule une réservation active peut être clôturée.",
+        "completed": "Prêt clôturé.",
+        "review-created": "Votre avis a été enregistré.",
+        "review-exists": "Un avis a déjà été déposé pour ce prêt.",
+        "review-invalid": (
+            "La note doit être un entier de 1 à 5 et le commentaire ne peut "
+            "dépasser 1000 caractères."
+        ),
     }
     return templates.TemplateResponse(
         request,
@@ -77,6 +86,7 @@ def item_detail_page(
         {
             "item": item,
             "reservations": reservations,
+            "current_user_id": current_user["id"],
             "notice": notices.get(notice),
         },
     )
