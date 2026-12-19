@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1>Créer un compte</h1>
+<p class="page-intro">Rejoignez le réseau local de matériel partagé.</p>
 
 {% if erreur %}<p class="alerte alerte-erreur" role="alert">{{ erreur }}</p>{% endif %}
 {% if errors %}
@@ -12,7 +13,7 @@
   </ul>
 {% endif %}
 
-<form method="post" action="/inscription">
+<form class="form-panel" method="post" action="/inscription">
   <label for="display_name">Nom affiché</label>
   <input id="display_name" name="display_name" type="text" autocomplete="nickname" minlength="2" maxlength="80" required value="{{ saisie.display_name }}">
 
@@ -25,5 +26,5 @@
   <button type="submit">Créer mon compte</button>
 </form>
 
-<p>Déjà inscrit ? <a href="/connexion">Se connecter</a></p>
+<p class="form-footnote">Déjà inscrit ? <a href="/connexion">Se connecter</a></p>
 {% endblock %}

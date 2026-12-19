@@ -3,6 +3,9 @@
 {% block title %}Erreur — GearShare{% endblock %}
 
 {% block content %}
-<p>{{ message }}</p>
-<a href="/items">Retour à la liste des objets</a>
+<section class="empty-state" aria-labelledby="error-title">
+  <h1 id="error-title">Impossible de continuer</h1>
+  <p>{{ message }}</p>
+  <a class="button" href="/items">Retour aux objets</a>
+</section>
 {% endblock %}

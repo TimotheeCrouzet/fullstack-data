@@ -3,25 +3,31 @@
 {% block title %}Objets — GearShare{% endblock %}
 
 {% block content %}
-<h1>Objets disponibles</h1>
-<p><a href="/items/new">Proposer un objet</a></p>
+<section class="page-heading" aria-labelledby="page-title">
+  <div>
+    <h1 id="page-title">Objets à emprunter</h1>
+    <p class="page-intro">Du matériel partagé, prêt à servir.</p>
+  </div>
+  <a class="button" href="/items/new">Proposer un objet</a>
+</section>
 
 {% if items %}
-  <table>
-    <thead>
-      <tr><th>Objet</th><th>Tarif / jour</th><th>Statut</th></tr>
-    </thead>
-    <tbody>
-      {% for item in items %}
-        <tr>
-          <td><a href="/items/{{ item.id }}">{{ item.titre }}</a></td>
-          <td>{{ item.tarif_jour }} €</td>
-          <td>{{ "Disponible" if item.disponible else "Indisponible" }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <ul class="inventory-list" aria-label="Objets proposés">
+    {% for item in items %}
+      <li class="inventory-row">
+        <div>
+          <a class="inventory-item-name" href="/items/{{ item.id }}">{{ item.titre }}</a>
+          {% if item.description %}<p class="inventory-item-description">{{ item.description }}</p>{% endif %}
+        </div>
+        <span class="status {{ '' if item.disponible else 'status-unavailable' }}">{{ "Disponible" if item.disponible else "Indisponible" }}</span>
+        <span class="item-price">{{ item.tarif_jour }} € <small>/ jour</small></span>
+      </li>
+    {% endfor %}
+  </ul>
 {% else %}
-  <p>Aucun objet pour le moment.</p>
+  <div class="empty-state">
+    <p>Aucun objet n’est encore proposé.</p>
+    <a href="/items/new">Ajouter le premier objet</a>
+  </div>
 {% endif %}
 {% endblock %}
