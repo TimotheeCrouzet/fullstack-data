@@ -17,7 +17,9 @@ def list_items_page(request: Request) -> HTMLResponse:
 @router.get("/items/new", response_class=HTMLResponse)
 def new_item_page(request: Request) -> HTMLResponse:
     values = {"titre": "", "description": "", "tarif_jour": "", "disponible": False}
-    return templates.TemplateResponse(request, "items/form.html", {"values": values})
+    return templates.TemplateResponse(
+        request, "items/form.html", {"values": values, "item_id": None}
+    )
 
 
 @router.post("/items")
@@ -57,6 +59,74 @@ def create_item(
     return RedirectResponse(f"/items/{item['id']}", status_code=303)
 
 
+@router.get("/items/{item_id}/modifier", response_class=HTMLResponse)
+def edit_item_page(request: Request, item_id: int, token: Token) -> HTMLResponse:
+    item = api_client.get_item(item_id)
+    current_user = api_client.me(token=token)
+    if item["owner_id"] != current_user["id"]:
+        raise ApiError(403, "Seul le propriétaire peut modifier cette annonce.")
+    return templates.TemplateResponse(
+        request,
+        "items/form.html",
+        {
+            "values": item,
+            "item_id": item_id,
+        },
+    )
+
+
+@router.post("/items/{item_id}/modifier")
+def update_item(
+    request: Request,
+    item_id: int,
+    token: Token,
+    titre: str = Form(),
+    description: str = Form(default=""),
+    tarif_jour: float = Form(),
+    disponible: bool = Form(default=False),
+) -> Response:
+    values = {
+        "titre": titre,
+        "description": description,
+        "tarif_jour": tarif_jour,
+        "disponible": disponible,
+    }
+    try:
+        api_client.update_item(
+            item_id,
+            {
+                "titre": titre,
+                "description": description or None,
+                "tarif_jour": tarif_jour,
+                "disponible": disponible,
+            },
+            token=token,
+        )
+    except ApiError as exc:
+        if exc.status_code != 422:
+            raise
+        return templates.TemplateResponse(
+            request,
+            "items/form.html",
+            {"values": values, "item_id": item_id, "errors": exc.messages()},
+            status_code=422,
+        )
+    return RedirectResponse(f"/items/{item_id}?notice=updated", status_code=303)
+
+
+@router.post("/items/{item_id}/supprimer")
+def delete_item(item_id: int, token: Token) -> Response:
+    try:
+        api_client.delete_item(item_id, token=token)
+    except ApiError as exc:
+        if exc.status_code != 409:
+            raise
+        return RedirectResponse(
+            f"/items/{item_id}?notice=delete-blocked", status_code=303
+        )
+    return RedirectResponse("/items", status_code=303)
+
+
 @router.get("/items/{item_id}", response_class=HTMLResponse)
 def item_detail_page(
     request: Request,
@@ -68,6 +138,11 @@ def item_detail_page(
     reservations = api_client.list_reservations(item_id, token=token)
     current_user = api_client.me(token=token)
     notices = {
+        "updated": "Annonce mise à jour.",
+        "delete-blocked": (
+            "Cette annonce a des réservations et ne peut pas être supprimée. "
+            "Vous pouvez la rendre indisponible pour les nouveaux emprunts."
+        ),
         "created": "Demande envoyée au prêteur.",
         "accepted": "Demande acceptée.",
         "rejected": "Demande refusée.",

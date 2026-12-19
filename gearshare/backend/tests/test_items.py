@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.exceptions import ForbiddenError
-from app.models import Item, User
+from app.models import Item, Reservation, User
 from app.services.item import ItemService
 
 
@@ -177,3 +177,14 @@ def test_supprimer_item_d_un_autre_leve_acces_refuse(
 ) -> None:
     with pytest.raises(ForbiddenError):
         item_service.delete_item(item_velo.id, current_user_id=bob.id)
+
+
+def test_ac_item_management_01_suppression_refusee_si_historique(
+    client_alice: TestClient,
+    item_velo: Item,
+    reservation_pending: Reservation,
+) -> None:
+    response = client_alice.delete(f"/items/{item_velo.id}")
+
+    assert response.status_code == 409
+    assert "Rendez-le indisponible" in response.json()["detail"]
