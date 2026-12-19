@@ -6,11 +6,12 @@
   <title>{% block title %}GearShare{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
 </head>
-<body>
+<body class="{% block body_class %}app-body{% endblock %}">
   <header class="site-header">
     <nav class="site-nav" aria-label="Navigation principale">
-      <a href="/items" class="logo"><span class="logo-mark" aria-hidden="true"></span>GearShare</a>
+      <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>GearShare</a>
       <a href="/items" class="nav-link">Objets</a>
+      <a href="/#comment-ca-marche" class="nav-link nav-how">Comment ça marche</a>
       {% if request.cookies.get("access_token") %}
         <form class="nav-action" method="post" action="/deconnexion">
           <button type="submit">Se déconnecter</button>

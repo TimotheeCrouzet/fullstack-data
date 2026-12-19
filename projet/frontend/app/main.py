@@ -1,10 +1,10 @@
 from urllib.parse import urlencode
 
 from fastapi import FastAPI, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from app.api_client import ApiError
+from app.api_client import ApiError, api_client
 from app.auth import COOKIE_REFRESH_TOKEN, COOKIE_TOKEN
 from app.routers import auth, items, reservations
 from app.templating import BASE_DIR, templates
@@ -16,9 +16,11 @@ app.include_router(items.router)
 app.include_router(reservations.router)
 
 
-@app.get("/")
-def home() -> RedirectResponse:
-    return RedirectResponse(url="/items")
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request, "home.html", {"items": api_client.list_items(limit=3)}
+    )
 
 
 @app.exception_handler(ApiError)
