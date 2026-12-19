@@ -19,7 +19,7 @@ module.
 ## Prérequis
 
 - Docker Desktop installé et lancé (`docker run hello-world` doit fonctionner — voir
-  [OUTILS.md](../../../OUTILS.md), section 5, si ce n'est pas déjà fait).
+  [OUTILS.md](../../OUTILS.md), section 5, si ce n'est pas déjà fait).
 - Un terminal et un éditeur de code.
 
 Le support de ce TP est le dossier [`demo-app/`](./demo-app), qui contient deux mini-applications
