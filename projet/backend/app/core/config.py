@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     sql_echo: bool = False
     jwt_secret: str
     jwt_expire_minutes: int = 60
+    refresh_token_expire_days: int = 30
 
 
 settings = Settings()
