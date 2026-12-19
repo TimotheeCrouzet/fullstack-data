@@ -68,10 +68,14 @@ def item_detail_page(
     reservations = api_client.list_reservations(item_id, token=token)
     current_user = api_client.me(token=token)
     notices = {
-        "created": "Réservation créée.",
+        "created": "Demande envoyée au prêteur.",
+        "accepted": "Demande acceptée.",
+        "rejected": "Demande refusée.",
+        "approval-conflict": "Ce créneau chevauche une autre réservation active.",
+        "already-decided": "Cette demande a déjà été traitée.",
         "cancelled": "Réservation annulée.",
         "already-cancelled": "Cette réservation est déjà annulée.",
-        "not-active": "Seule une réservation active peut être clôturée.",
+        "not-active": "Seule une réservation acceptée peut être clôturée.",
         "completed": "Prêt clôturé.",
         "review-created": "Votre avis a été enregistré.",
         "review-exists": "Un avis a déjà été déposé pour ce prêt.",

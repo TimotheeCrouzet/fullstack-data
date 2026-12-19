@@ -61,6 +61,36 @@ def cancel_reservation(
     return RedirectResponse(f"/items/{item_id}?notice=cancelled", status_code=303)
 
 
+@router.post("/reservations/{reservation_id}/accept")
+def accept_reservation(
+    reservation_id: int, token: Token, item_id: int = Form()
+) -> RedirectResponse:
+    try:
+        api_client.accept_reservation(reservation_id, token=token)
+    except ApiError as exc:
+        if exc.status_code == 409:
+            return RedirectResponse(
+                f"/items/{item_id}?notice=approval-conflict", status_code=303
+            )
+        raise
+    return RedirectResponse(f"/items/{item_id}?notice=accepted", status_code=303)
+
+
+@router.post("/reservations/{reservation_id}/reject")
+def reject_reservation(
+    reservation_id: int, token: Token, item_id: int = Form()
+) -> RedirectResponse:
+    try:
+        api_client.reject_reservation(reservation_id, token=token)
+    except ApiError as exc:
+        if exc.status_code == 409:
+            return RedirectResponse(
+                f"/items/{item_id}?notice=already-decided", status_code=303
+            )
+        raise
+    return RedirectResponse(f"/items/{item_id}?notice=rejected", status_code=303)
+
+
 @router.post("/reservations/{reservation_id}/complete")
 def complete_reservation(
     reservation_id: int, token: Token, item_id: int = Form()

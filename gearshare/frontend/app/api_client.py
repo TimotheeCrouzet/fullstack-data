@@ -77,6 +77,20 @@ class ApiClient:
             json={"statut": "annulee"},
         )
 
+    def accept_reservation(
+        self, reservation_id: int, *, token: str | None = None
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST", f"/reservations/{reservation_id}/accept", token=token
+        )
+
+    def reject_reservation(
+        self, reservation_id: int, *, token: str | None = None
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST", f"/reservations/{reservation_id}/reject", token=token
+        )
+
     def complete_reservation(
         self, reservation_id: int, *, token: str | None = None
     ) -> dict[str, Any]:

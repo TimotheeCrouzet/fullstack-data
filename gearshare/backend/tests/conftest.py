@@ -121,6 +121,21 @@ def reservation_active(db: Session, item_velo: Item, bob: User) -> Reservation:
         borrower_id=bob.id,
         date_debut=date(2099, 9, 1),
         date_fin=date(2099, 9, 5),
+        statut="active",
+    )
+    db.add(reservation)
+    db.flush()
+    return reservation
+
+
+@pytest.fixture
+def reservation_pending(db: Session, item_velo: Item, bob: User) -> Reservation:
+    reservation = Reservation(
+        item_id=item_velo.id,
+        borrower_id=bob.id,
+        date_debut=date(2099, 10, 1),
+        date_fin=date(2099, 10, 5),
+        statut="en_attente",
     )
     db.add(reservation)
     db.flush()
