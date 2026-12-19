@@ -1,4 +1,6 @@
-from sqlalchemy import func, select
+from decimal import Decimal
+
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Avis, Item, Reservation
@@ -43,12 +45,21 @@ class ItemRepository:
         limit: int = 20,
         q: str | None = None,
         disponible: bool | None = None,
+        tarif_min: Decimal | None = None,
+        tarif_max: Decimal | None = None,
     ) -> list[Item]:
         query = select(Item).options(joinedload(Item.owner))
         if q:
-            query = query.where(Item.titre.ilike("%" + q + "%"))
+            term = "%" + q + "%"
+            query = query.where(
+                or_(Item.titre.ilike(term), Item.description.ilike(term))
+            )
         if disponible is not None:
             query = query.where(Item.disponible.is_(disponible))
+        if tarif_min is not None:
+            query = query.where(Item.tarif_jour >= tarif_min)
+        if tarif_max is not None:
+            query = query.where(Item.tarif_jour <= tarif_max)
         return list(self.db.scalars(query.offset(skip).limit(limit)))
 
     def add(self, item: Item) -> Item:

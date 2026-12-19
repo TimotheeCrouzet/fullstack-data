@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Path, Query, Response
+from decimal import Decimal
+
+from fastapi import APIRouter, HTTPException, Path, Query, Response
 
 from app.api.deps import CurrentUser, DbSession
 from app.repositories.item import ItemRepository
@@ -12,11 +14,23 @@ def list_items(
     db: DbSession,
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
-    q: str | None = None,
+    q: str | None = Query(default=None, max_length=120),
     disponible: bool | None = None,
+    tarif_min: Decimal | None = Query(default=None, gt=0),
+    tarif_max: Decimal | None = Query(default=None, gt=0),
 ):
+    if tarif_min is not None and tarif_max is not None and tarif_min > tarif_max:
+        raise HTTPException(
+            status_code=422,
+            detail="Le tarif minimum doit être inférieur ou égal au tarif maximum",
+        )
     return ItemService(ItemRepository(db)).list_items(
-        skip=skip, limit=limit, q=q, disponible=disponible
+        skip=skip,
+        limit=limit,
+        q=q.strip() if q and q.strip() else None,
+        disponible=disponible,
+        tarif_min=tarif_min,
+        tarif_max=tarif_max,
     )
 
 

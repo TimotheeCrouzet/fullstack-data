@@ -1,3 +1,6 @@
+from decimal import Decimal
+from typing import Literal
+
 from fastapi import APIRouter, Form, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
@@ -9,9 +12,39 @@ router = APIRouter()
 
 
 @router.get("/items", response_class=HTMLResponse)
-def list_items_page(request: Request) -> HTMLResponse:
-    items = api_client.list_items()
-    return templates.TemplateResponse(request, "items/list.html", {"items": items})
+def list_items_page(
+    request: Request,
+    q: str | None = Query(default=None, max_length=120),
+    disponible: Literal["all", "true", "false"] = Query(default="all"),
+    tarif_min: Decimal | None = Query(default=None, gt=0),
+    tarif_max: Decimal | None = Query(default=None, gt=0),
+) -> HTMLResponse:
+    q = q.strip() if q and q.strip() else None
+    filters = {
+        "q": q,
+        "disponible": None if disponible == "all" else disponible == "true",
+        "tarif_min": tarif_min,
+        "tarif_max": tarif_max,
+    }
+    filter_error = None
+    if tarif_min is not None and tarif_max is not None and tarif_min > tarif_max:
+        items = []
+        filter_error = "Le tarif minimum doit être inférieur ou égal au tarif maximum."
+    else:
+        items = api_client.list_items(**filters)
+    return templates.TemplateResponse(
+        request,
+        "items/list.html",
+        {
+            "items": items,
+            "q": q or "",
+            "disponible": disponible,
+            "tarif_min": tarif_min or "",
+            "tarif_max": tarif_max or "",
+            "has_filters": any(value is not None for value in filters.values()),
+            "filter_error": filter_error,
+        },
+    )
 
 
 @router.get("/items/new", response_class=HTMLResponse)
