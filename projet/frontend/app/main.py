@@ -5,7 +5,7 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.api_client import ApiError
-from app.auth import COOKIE_TOKEN
+from app.auth import COOKIE_REFRESH_TOKEN, COOKIE_TOKEN
 from app.routers import auth, items, reservations
 from app.templating import BASE_DIR, templates
 
@@ -29,6 +29,7 @@ def api_error_page(request: Request, exc: ApiError) -> Response:
             cible += "?" + urlencode({"suivant": request.url.path})
         response = RedirectResponse(cible, status_code=303)
         response.delete_cookie(COOKIE_TOKEN)
+        response.delete_cookie(COOKIE_REFRESH_TOKEN)
         return response
 
     messages = {

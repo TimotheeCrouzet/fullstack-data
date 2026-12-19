@@ -36,5 +36,8 @@ nouvellement ajoutée :
 docker compose run --rm --build migrate
 ```
 
+Les sessions utilisent un access token d’une heure et un refresh token rotatif valable 30 jours.
+Le refresh token est stocké sous forme hachée en base et révoqué à la déconnexion.
+
 Le backend est dans `backend/`, le frontend dans `frontend/` et la documentation du projet dans
 `docs/`.

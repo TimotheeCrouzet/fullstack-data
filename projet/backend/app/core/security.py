@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import secrets
+from hashlib import sha256
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -56,3 +57,11 @@ def decode_access_token(token: str) -> int:
         options={"require": ["sub", "iat", "exp"]},
     )
     return int(payload["sub"])
+
+
+def create_refresh_token() -> str:
+    return secrets.token_urlsafe(48)
+
+
+def hash_refresh_token(token: str) -> str:
+    return sha256(token.encode()).hexdigest()

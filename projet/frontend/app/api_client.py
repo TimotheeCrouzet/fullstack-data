@@ -101,6 +101,12 @@ class ApiClient:
             data={"username": email, "password": password},
         )
 
+    def refresh(self, refresh_token: str) -> dict[str, Any]:
+        return self._send("POST", "/auth/refresh", json={"refresh_token": refresh_token})
+
+    def logout(self, refresh_token: str) -> None:
+        self._send("POST", "/auth/logout", json={"refresh_token": refresh_token})
+
     def register(
         self, email: str, password: str, display_name: str
     ) -> dict[str, Any]:

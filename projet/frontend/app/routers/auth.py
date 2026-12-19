@@ -4,7 +4,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.api_client import ApiError, api_client
-from app.auth import COOKIE_SECURE, COOKIE_TOKEN
+from app.auth import COOKIE_REFRESH_TOKEN, COOKIE_SECURE, COOKIE_TOKEN
 from app.templating import templates
 
 router = APIRouter()
@@ -59,13 +59,25 @@ def connexion(
         secure=COOKIE_SECURE,
         samesite="lax",
     )
+    response.set_cookie(
+        COOKIE_REFRESH_TOKEN, jeton["refresh_token"],
+        max_age=jeton["refresh_expires_in"], httponly=True,
+        secure=COOKIE_SECURE, samesite="lax"
+    )
     return response
 
 
 @router.post("/deconnexion")
-def deconnexion() -> RedirectResponse:
+def deconnexion(request: Request) -> RedirectResponse:
+    refresh_token = request.cookies.get(COOKIE_REFRESH_TOKEN)
+    if refresh_token:
+        try:
+            api_client.logout(refresh_token)
+        except ApiError:
+            pass
     response = RedirectResponse("/items", status_code=303)
     response.delete_cookie(COOKIE_TOKEN)
+    response.delete_cookie(COOKIE_REFRESH_TOKEN)
     return response
 
 

@@ -1,5 +1,9 @@
 from fastapi.testclient import TestClient
+from datetime import datetime, timedelta, timezone
+from sqlalchemy.orm import Session
 
+from app.core.security import create_refresh_token, hash_refresh_token
+from app.models import RefreshToken
 from app.models import User
 
 
@@ -41,3 +45,45 @@ def test_login_utilisateur_inconnu_et_mauvais_mot_de_passe_meme_reponse(
     assert mauvais_mot_de_passe.json() == {
         "detail": "Email ou mot de passe incorrect"
     }
+
+
+def test_refresh_renouvelle_et_invalide_le_jeton_precedent(
+    client: TestClient, db: Session, alice: User
+) -> None:
+    refresh_token = create_refresh_token()
+    db.add(
+        RefreshToken(
+            token_hash=hash_refresh_token(refresh_token),
+            user_id=alice.id,
+            expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+        )
+    )
+    db.flush()
+
+    first = client.post("/auth/refresh", json={"refresh_token": refresh_token})
+    reused = client.post("/auth/refresh", json={"refresh_token": refresh_token})
+
+    assert first.status_code == 200
+    assert first.json()["access_token"]
+    assert first.json()["refresh_token"] != refresh_token
+    assert reused.status_code == 401
+
+
+def test_logout_invalide_le_jeton_de_renouvellement(
+    client: TestClient, db: Session, alice: User
+) -> None:
+    refresh_token = create_refresh_token()
+    db.add(
+        RefreshToken(
+            token_hash=hash_refresh_token(refresh_token),
+            user_id=alice.id,
+            expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+        )
+    )
+    db.flush()
+
+    response = client.post("/auth/logout", json={"refresh_token": refresh_token})
+    renewed = client.post("/auth/refresh", json={"refresh_token": refresh_token})
+
+    assert response.status_code == 204
+    assert renewed.status_code == 401
