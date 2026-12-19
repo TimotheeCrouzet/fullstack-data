@@ -20,6 +20,15 @@
   </ul>
 {% endif %}
 
+{% if item.owner_id == current_user_id %}
+  <div class="reservation-actions" aria-label="Gestion de l’annonce">
+    <a class="button button-secondary" href="/items/{{ item.id }}/modifier">Modifier l’annonce</a>
+    <form method="post" action="/items/{{ item.id }}/supprimer">
+      <button class="button-secondary" type="submit">Supprimer l’annonce</button>
+    </form>
+  </div>
+{% endif %}
+
 <section aria-labelledby="reservation-title">
   <h2 id="reservation-title">Demander cet objet</h2>
   {% if item.disponible %}

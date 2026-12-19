@@ -11,6 +11,20 @@ class ItemRepository:
     def get(self, item_id: int) -> Item | None:
         return self.db.get(Item, item_id)
 
+    def get_for_update(self, item_id: int) -> Item | None:
+        self.db.flush()
+        query = (
+            select(Item)
+            .where(Item.id == item_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return self.db.scalar(query)
+
+    def has_reservations(self, item_id: int) -> bool:
+        query = select(Reservation.id).where(Reservation.item_id == item_id).limit(1)
+        return self.db.scalar(query) is not None
+
     def reputations(self, item_ids: list[int]) -> dict[int, tuple[float, int]]:
         if not item_ids:
             return {}

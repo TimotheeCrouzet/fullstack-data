@@ -9,7 +9,7 @@ class ReservationService:
         self.repository = repository
 
     def create(self, payload: ReservationCreate, *, borrower_id: int) -> Reservation:
-        item = self.repository.get_item(payload.item_id)
+        item = self.repository.lock_item(payload.item_id)
         if item is None:
             raise NotFoundError(f"Item {payload.item_id} introuvable")
         if not item.disponible:

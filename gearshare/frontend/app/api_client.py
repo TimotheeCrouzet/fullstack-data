@@ -55,6 +55,14 @@ class ApiClient:
     ) -> dict[str, Any]:
         return self._send("POST", "/items", token=token, json=payload)
 
+    def update_item(
+        self, item_id: int, payload: dict[str, Any], *, token: str | None = None
+    ) -> dict[str, Any]:
+        return self._send("PATCH", f"/items/{item_id}", token=token, json=payload)
+
+    def delete_item(self, item_id: int, *, token: str | None = None) -> None:
+        self._send("DELETE", f"/items/{item_id}", token=token)
+
     def list_reservations(
         self, item_id: int, *, token: str | None = None
     ) -> list[dict[str, Any]]:

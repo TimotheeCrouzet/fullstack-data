@@ -1,4 +1,4 @@
-from app.core.exceptions import ForbiddenError, NotFoundError
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.models import Item
 from app.repositories.item import ItemRepository
 from app.schemas.item import ItemCreate, ItemUpdate
@@ -46,8 +46,15 @@ class ItemService:
         return item
 
     def delete_item(self, item_id: int, *, current_user_id: int) -> None:
-        item = self.get_item(item_id)
+        item = self.repository.get_for_update(item_id)
+        if item is None:
+            raise NotFoundError(f"Item {item_id} introuvable")
         self._ensure_owner(item, current_user_id)
+        if self.repository.has_reservations(item_id):
+            raise ConflictError(
+                "Cet item a des réservations et ne peut pas être supprimé. "
+                "Rendez-le indisponible pour le retirer des nouveaux emprunts."
+            )
         self.repository.delete(item)
 
     @staticmethod

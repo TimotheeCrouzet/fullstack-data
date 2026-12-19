@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Proposer un objet — GearShare{% endblock %}
+{% block title %}{{ "Modifier l’annonce" if item_id else "Proposer un objet" }} — GearShare{% endblock %}
 
 {% block content %}
-<h1>Proposer un objet</h1>
-<p class="page-intro">Donnez une seconde vie à votre matériel en le partageant.</p>
+<h1>{{ "Modifier l’annonce" if item_id else "Proposer un objet" }}</h1>
+{% if not item_id %}<p class="page-intro">Donnez une seconde vie à votre matériel en le partageant.</p>{% endif %}
 
 {% if errors %}
   <ul class="alerte alerte-erreur" role="alert">
@@ -12,7 +12,7 @@
   </ul>
 {% endif %}
 
-<form class="form-panel" method="post" action="/items">
+<form class="form-panel" method="post" action="{{ '/items/' ~ item_id ~ '/modifier' if item_id else '/items' }}">
   <label for="titre">Titre</label>
   <input id="titre" name="titre" type="text" required minlength="3" value="{{ values.titre }}">
 
@@ -27,6 +27,7 @@
     Disponible
   </label>
 
-  <button type="submit">Créer l’objet</button>
+  <button type="submit">{{ "Enregistrer les modifications" if item_id else "Créer l’objet" }}</button>
 </form>
+{% if item_id %}<p><a href="/items/{{ item_id }}">Annuler et retourner à l’annonce</a></p>{% endif %}
 {% endblock %}
