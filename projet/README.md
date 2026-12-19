@@ -14,6 +14,10 @@ docker compose up --build -d
 ```
 
 Remplacez le `JWT_SECRET` factice dans `.env` par une clé locale. Ne commitez jamais `.env`.
+Le démarrage Compose applique les migrations, charge les données de démonstration, puis lance
+l'application. Les comptes démo utilisent le mot de passe `GearShareDemo2026!`.
+Ces comptes sont réservés au développement local : ne déployez pas cette configuration en
+production.
 
 - Frontend : <http://localhost:8080>
 - API : <http://localhost:8000/docs>
@@ -35,9 +39,6 @@ nouvellement ajoutée :
 ```bash
 docker compose run --rm --build migrate
 ```
-
-Les sessions utilisent un access token d’une heure et un refresh token rotatif valable 30 jours.
-Le refresh token est stocké sous forme hachée en base et révoqué à la déconnexion.
 
 Le backend est dans `backend/`, le frontend dans `frontend/` et la documentation du projet dans
 `docs/`.
