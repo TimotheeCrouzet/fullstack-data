@@ -141,6 +141,53 @@ def test_lister_filtre_par_recherche_et_disponibilite(
     assert response.status_code == 200
     assert {item["titre"] for item in response.json()} == {"Vélo", "Vélo enfant"}
 
+    response = client.get("/items", params={"disponible": False})
+
+    assert response.status_code == 200
+    assert {item["titre"] for item in response.json()} == {"Tente"}
+
+
+def test_ac_item_search_01_recherche_dans_description(
+    client: TestClient, client_alice: TestClient
+) -> None:
+    response = client_alice.post(
+        "/items",
+        json={
+            "titre": "Sac de sport",
+            "description": "Pour transporter un appareil photo",
+            "tarif_jour": 12,
+        },
+    )
+    assert response.status_code == 201
+
+    response = client.get("/items", params={"q": "appareil photo"})
+
+    assert response.status_code == 200
+    assert [item["titre"] for item in response.json()] == ["Sac de sport"]
+
+
+def test_ac_item_search_02_filtre_une_fourchette_de_tarifs(
+    client: TestClient, client_alice: TestClient
+) -> None:
+    for titre, tarif in [("Vélo", 5), ("Tente", 12), ("Kayak", 30)]:
+        response = client_alice.post(
+            "/items", json={"titre": titre, "tarif_jour": tarif}
+        )
+        assert response.status_code == 201
+
+    response = client.get("/items", params={"tarif_min": 10, "tarif_max": 20})
+
+    assert response.status_code == 200
+    assert [item["titre"] for item in response.json()] == ["Tente"]
+
+
+def test_ac_item_search_03_fourchette_invalide_renvoie_422(
+    client: TestClient,
+) -> None:
+    response = client.get("/items", params={"tarif_min": 20, "tarif_max": 10})
+
+    assert response.status_code == 422
+
 
 def test_lire_item_inexistant_renvoie_404(client: TestClient) -> None:
     assert client.get("/items/999").status_code == 404

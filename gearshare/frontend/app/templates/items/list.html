@@ -11,7 +11,36 @@
   <a class="button" href="/items/new">Proposer un objet</a>
 </section>
 
-{% if items %}
+<form class="filter-panel" method="get" action="/items" aria-label="Rechercher et filtrer les objets">
+  <div>
+    <label for="q">Rechercher</label>
+    <input id="q" name="q" type="search" maxlength="120" placeholder="Ex. tente, randonnée…" value="{{ q }}">
+  </div>
+  <div>
+    <label for="disponible">Disponibilité</label>
+    <select id="disponible" name="disponible">
+      <option value="all" {% if disponible == "all" %}selected{% endif %}>Toutes</option>
+      <option value="true" {% if disponible == "true" %}selected{% endif %}>Disponibles</option>
+      <option value="false" {% if disponible == "false" %}selected{% endif %}>Indisponibles</option>
+    </select>
+  </div>
+  <div>
+    <label for="tarif_min">Tarif minimum par jour (€)</label>
+    <input id="tarif_min" name="tarif_min" type="number" min="0.01" step="0.01" value="{{ tarif_min }}">
+  </div>
+  <div>
+    <label for="tarif_max">Tarif maximum par jour (€)</label>
+    <input id="tarif_max" name="tarif_max" type="number" min="0.01" step="0.01" value="{{ tarif_max }}">
+  </div>
+  <div class="filter-actions">
+    <button type="submit">Appliquer les filtres</button>
+    {% if has_filters %}<a class="button button-secondary" href="/items">Réinitialiser</a>{% endif %}
+  </div>
+</form>
+
+{% if filter_error %}
+  <p class="alerte alerte-erreur" role="alert">{{ filter_error }}</p>
+{% elif items %}
   <ul class="inventory-list" aria-label="Objets proposés">
     {% for item in items %}
       <li class="inventory-row">
@@ -26,8 +55,13 @@
   </ul>
 {% else %}
   <div class="empty-state">
-    <p>Aucun objet n’est encore proposé.</p>
-    <a href="/items/new">Ajouter le premier objet</a>
+    {% if has_filters %}
+      <p>Aucun objet ne correspond à ces critères.</p>
+      <a href="/items">Effacer les filtres</a>
+    {% else %}
+      <p>Aucun objet n’est encore proposé.</p>
+      <a href="/items/new">Ajouter le premier objet</a>
+    {% endif %}
   </div>
 {% endif %}
 {% endblock %}

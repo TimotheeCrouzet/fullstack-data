@@ -1,4 +1,5 @@
 import os
+from decimal import Decimal
 from typing import Any
 
 import httpx
@@ -44,8 +45,29 @@ class ApiClient:
             raise ApiError(response.status_code, detail)
         return response.json() if response.content else None
 
-    def list_items(self, limit: int = 20) -> list[dict[str, Any]]:
-        return self._send("GET", "/items", params={"limit": limit})
+    def list_items(
+        self,
+        limit: int = 20,
+        *,
+        q: str | None = None,
+        disponible: bool | None = None,
+        tarif_min: Decimal | None = None,
+        tarif_max: Decimal | None = None,
+    ) -> list[dict[str, Any]]:
+        params = {"limit": limit}
+        params.update(
+            {
+                key: value
+                for key, value in {
+                    "q": q,
+                    "disponible": disponible,
+                    "tarif_min": tarif_min,
+                    "tarif_max": tarif_max,
+                }.items()
+                if value is not None
+            }
+        )
+        return self._send("GET", "/items", params=params)
 
     def get_item(self, item_id: int) -> dict[str, Any]:
         return self._send("GET", f"/items/{item_id}")

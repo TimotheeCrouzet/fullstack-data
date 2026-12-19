@@ -30,7 +30,7 @@ body {
 
 a { color: var(--bleu-electrique); text-underline-offset: 0.2em; }
 a:hover { color: var(--bleu-profond); }
-a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 3px solid var(--bleu-profond);
   outline-offset: 3px;
 }
@@ -187,6 +187,29 @@ h3 { font-size: 1.1rem; }
 .reservation-review { display: grid; gap: 0.65rem; width: min(100%, 28rem); margin-top: 1rem; }
 
 .form-panel { width: min(100%, 38rem); padding: clamp(1.25rem, 4vw, 2rem); }
+.filter-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+.filter-panel > div { display: grid; align-content: start; gap: 0.45rem; }
+.filter-panel label { margin-top: 0; }
+.filter-panel select {
+  min-height: 2.85rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #aebbb3;
+  border-radius: 0.3rem;
+  background: white;
+  color: var(--encre);
+  font: inherit;
+}
+.filter-actions { display: flex !important; flex-wrap: wrap; align-items: end; gap: 0.65rem !important; }
+.filter-actions .button { min-height: 2.8rem; }
 form:not(.nav-action) { display: grid; gap: 0.65rem; }
 label { margin-top: 0.4rem; color: var(--encre); font-size: 0.94rem; font-weight: 650; }
 input:not([type="checkbox"]), textarea {
@@ -221,6 +244,7 @@ form > button { justify-self: start; margin-top: 0.65rem; }
   .inventory-row .status { grid-column: 1; grid-row: 2; }
   .inventory-row .item-price { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .reservation-entry { align-items: start; flex-direction: column; }
+  .filter-panel { grid-template-columns: 1fr; }
   .logo { font-size: 1.08rem; }
 }
 
